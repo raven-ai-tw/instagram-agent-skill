@@ -1,3 +1,5 @@
+[English](README.md)｜[繁體中文](README.zh-TW.md)
+
 # instagram-agent-skill 台灣繁體中文修改版（zh-tw-support）
 
 > 這是 Raven AI（raven-ai-tw）製作的**台灣繁體中文修改版**，不是官方版本。
