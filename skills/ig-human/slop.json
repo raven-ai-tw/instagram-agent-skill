@@ -1134,8 +1134,23 @@
       "family": "verbs"
     },
     {
-      "find": "打造",
-      "replace": "做",
+      "find": "打造完善",
+      "replace": "做好",
+      "family": "verbs"
+    },
+    {
+      "find": "打造全新",
+      "replace": "做出新的",
+      "family": "verbs"
+    },
+    {
+      "find": "為你打造",
+      "replace": "幫你做",
+      "family": "verbs"
+    },
+    {
+      "find": "打造一站式",
+      "replace": "一次做完",
       "family": "verbs"
     },
     {
@@ -1252,6 +1267,51 @@
       "find": "快分享給需要的人",
       "replace": "",
       "family": "closers"
+    },
+    {
+      "find": "一文搞懂",
+      "replace": "講清楚",
+      "family": "verbs"
+    },
+    {
+      "find": "建議收藏",
+      "replace": "",
+      "family": "closers"
+    },
+    {
+      "find": "鎖死這篇",
+      "replace": "先留著",
+      "family": "closers"
+    },
+    {
+      "find": "你一定要知道",
+      "replace": "有一件事",
+      "family": "openers"
+    },
+    {
+      "find": "我來告訴你",
+      "replace": "我跟你說",
+      "family": "openers"
+    },
+    {
+      "find": "最全整理",
+      "replace": "整理",
+      "family": "nouns"
+    },
+    {
+      "find": "這波必看",
+      "replace": "值得一看",
+      "family": "closers"
+    },
+    {
+      "find": "直接封神",
+      "replace": "真的很好用",
+      "family": "adjectives"
+    },
+    {
+      "find": "很多人不知道",
+      "replace": "很少人注意到",
+      "family": "openers"
     }
   ],
   "zh_structures": [

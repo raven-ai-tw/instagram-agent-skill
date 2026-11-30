@@ -38,6 +38,13 @@ CONTRACTIONS = re.compile(r"\b\w+'(?:s|t|re|ve|ll|d|m)\b", re.IGNORECASE)
 PRONOUNS = re.compile(r"\b(i|me|my|mine|we|us|our|you|your)\b", re.IGNORECASE)
 NUMBERS = re.compile(r"\b\d[\d,.]*%?\b|\$\d")
 PROPER = re.compile(r"(?<![.!?]\s)(?<!^)\b[A-Z][a-z]{2,}\b", re.MULTILINE)
+# zh-tw fork: digits sitting next to CJK have no Latin word boundary.
+ZH_NUMBERS = re.compile(
+    r"\$\s?\d[\d,]*(?:\.\d+)?"
+    r"|(?<![A-Za-z0-9])\d[\d,]*(?:\.\d+)?"
+    r"|百分之[一二三四五六七八九十百千萬兩]+"
+    r"|[一二三四五六七八九十百千萬兩]+(?:個|次|天|週|年|分鐘|小時|秒鐘?|塊|元|萬|倍|%|則|篇|支|人|粉|成)"
+)
 # zh-tw fork ---------------------------------------------------------------
 # Chinese text has no spaces, so the original saw a Chinese draft as a handful
 # of "words": every check came back "too short to judge" (50) or scored the
@@ -103,7 +110,10 @@ def check_specificity(text):
     if nw < 25:
         return 50.0, "too short to judge"
     per100 = 100 / nw
-    hits = len(NUMBERS.findall(text)) + len(set(PROPER.findall(text)))
+    if is_cjk(text):
+        hits = len(ZH_NUMBERS.findall(text)) + len(set(re.findall(r"\b[A-Z][A-Za-z]{1,}\b", text)))
+    else:
+        hits = len(NUMBERS.findall(text)) + len(set(PROPER.findall(text)))
     density = hits * per100
     score = scale(density, human=6.0, machine=0.5)
     return score, f"{hits} concrete markers, {density:.1f} per 100 words (want 4+)"

@@ -69,6 +69,33 @@ ZH_WEAK_OPENERS = [
 ZH_IMPERATIVES = ["別", "不要", "停", "試試", "看", "收藏", "存起來", "偷學", "照抄", "記住"]
 ZH_YOU = re.compile(r"你|妳|您")
 ZH_I = re.compile(r"我")
+# Arabic digits next to CJK do not have a Latin word boundary, so the original
+# NUMBER_RE missed "發了60天" and "花了18000元". Used only on Chinese text.
+ZH_ARABIC_NUM_RE = re.compile(
+    r"\$\s?\d[\d,]*(?:\.\d+)?|(?<![A-Za-z0-9])\d[\d,]*(?:\.\d+)?"
+)
+ZH_NUMERAL_RE = re.compile(
+    r"百分之[一二三四五六七八九十百千萬兩]+"
+    r"|[一二三四五六七八九十百千萬兩]+(?:個|次|天|週|年|分鐘|小時|秒鐘?|塊|元|萬|倍|%|則|篇|支|人|粉|成)"
+)
+ZH_PRICE_RE = re.compile(
+    r"(?:\d[\d,.]*)\s*(?:元|塊|萬|台幣)|[一二三四五六七八九十百千萬兩]+(?:塊|元|萬)"
+)
+
+
+def zh_number_markers(text):
+    """Arabic and Chinese numerals in CJK text, overlapping spans merged."""
+    spans = []
+    for rx in (ZH_ARABIC_NUM_RE, ZH_NUMERAL_RE):
+        for m in rx.finditer(text):
+            spans.append((m.start(), m.end(), m.group()))
+    spans.sort(key=lambda s: (s[0], -(s[1] - s[0])))
+    picked = []
+    for s in spans:
+        if any(s[0] < p[1] and s[1] > p[0] for p in picked):
+            continue
+        picked.append(s)
+    return [s[2] for s in picked]
 
 
 def cjk_count(text):
@@ -211,12 +238,13 @@ def check_specificity(text):
     hits = len(nums) + len(propers) + len(spoken)
     if is_cjk(text):
         # Latin names inside Chinese text (Grok Bot, Garmin) are concrete too,
-        # including at the start of the line, and so are Chinese numerals.
+        # including at the start of the line, and so are Chinese and Arabic
+        # numerals that sit next to CJK characters.
         latin = set(re.findall(r"\b[A-Z][A-Za-z]{1,}\b", text)) - propers
-        zh_nums = re.findall(r"[一二三四五六七八九十百千萬兩]+(?:個|次|天|週|年|分鐘|小時|塊|元|萬|倍|%)", text)
         propers |= latin
-        hits = len(nums) + len(propers) + len(zh_nums)
-        nums = nums + zh_nums
+        nums = zh_number_markers(text)
+        hits = len(nums) + len(propers)
+        spoken = []
     score = 15.0 if hits == 0 else clamp(45 + hits * 30)
     found = ", ".join(nums[:2] + sorted(propers)[:2] + spoken[:2])
     return score, (f"{hits} concrete marker(s)" + (f": {found}" if found else
@@ -231,7 +259,7 @@ def check_stakes(text):
     if is_cjk(text):
         markers += [z for z in ZH_STAKES if z in text and not any(z in m and z != m for m in ZH_STAKES if m in text)]
         markers = sorted(set(markers))
-    if re.search(r"\$\s?\d", text):
+    if re.search(r"\$\s?\d", text) or (is_cjk(text) and ZH_PRICE_RE.search(text)):
         markers.append("a price")
     n = len(markers)
     score = {0: 20.0, 1: 70.0}.get(n, 100.0)

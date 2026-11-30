@@ -1,6 +1,6 @@
 {
-  "version": "1.0",
-  "note": "26 hook formulas for Reels. A Reel has two hooks that fire at the same time and they are not the same sentence: the first thing you say, and the first thing on screen. The spoken hook has about two seconds. The on-screen hook has about one, because it is read before it is heard. Every formula here carries a template, a filled example, the on-screen version, what it is for, and the way it usually gets ruined. Each formula also carries a `match` regex, so the same vocabulary can name a hook found in the wild and not only write a new one. Walk them in `classify_order`, which is most specific first, case-insensitive.",
+  "version": "1.1",
+  "note": "26 hook formulas for Reels. A Reel has two hooks that fire at the same time and they are not the same sentence: the first thing you say, and the first thing on screen. The spoken hook has about two seconds. The on-screen hook has about one, because it is read before it is heard. Every formula here carries a template, a filled example, the on-screen version, what it is for, and the way it usually gets ruined. Each formula also carries a `match` regex, so the same vocabulary can name a hook found in the wild and not only write a new one. Walk them in `classify_order`, which is most specific first, case-insensitive. Formulas may also carry `template_zh`, `example_zh`, `on_screen_zh`, `best_for_zh` and `trap_zh` for Traditional Chinese (Taiwan) writing; the English fields are unchanged. Formula #27 Keyword Drop is the comment-a-keyword-for-a-resource shape common on Taiwan Instagram. Its English `match` is deliberately narrow so existing English classifications stay the same. Formula #22 still has no `match_zh` (too easy to mis-label); the zh writing fields are still provided.",
   "rules": [
     "Write the spoken line and the on-screen line separately. On screen is the shorter, blunter one, six words or fewer, no punctuation it does not need.",
     "No setup. The video starts at the sentence you would normally reach at second six.",
@@ -19,7 +19,12 @@
       "best_for": "Trust, fast. People finish the videos where you are the one who looks bad.",
       "trap": "A fake cost. 'It cost me my peace of mind' is not a number and everybody can hear that.",
       "match": "\\$\\s?\\d[\\d,]*\\s+(?:is|was) what\\b|\\bcost (?:me|us|him|her|them)\\b|\\blost\\b[^.!?]{0,20}\\$\\s?\\d",
-      "match_zh": "(?:花了|損失了?|虧了|讓我[花損虧]|害我[花損虧]).{0,16}(?:\\d|\\$|美元|塊|元|萬)|(?:\\d[\\d,.]*(?:\\s?(?:美元|塊|元|萬|%))?|\\$\\s?\\d).{0,20}(?:花了|損失|虧了|沒了|代價)"
+      "match_zh": "(?:花了|損失了?|虧了|讓我[花損虧]|害我[花損虧]).{0,16}(?:\\d|\\$|美元|塊|元|萬)|(?:\\d[\\d,.]*(?:\\s?(?:美元|塊|元|萬|%))?|\\$\\s?\\d).{0,20}(?:花了|損失|虧了|沒了|代價)",
+      "template_zh": "{具體金額}，就是{一個錯誤}讓我付出的代價。",
+      "example_zh": "花了三萬塊，就是我少看一個設定付出去的學費。",
+      "on_screen_zh": "三萬塊的錯",
+      "best_for_zh": "要快速建立信任。你自己出醜的故事，人最會看到完。",
+      "trap_zh": "假代價。「讓我心靈受到創傷」不是數字，大家聽得出來。"
     },
     {
       "id": 2,
@@ -30,7 +35,12 @@
       "best_for": "Saves and arguments. The imperative gets attention that a statement does not.",
       "trap": "Telling people to stop doing something nobody does. The habit has to be one the viewer recognises in themselves.",
       "match": "^\\s*(?:stop|quit|never|don'?t|dont|please)\\b[^.!?]{0,30}\\b(?:do|be|make|buy|use|start|say|post|send|take|charge)?\\b|\\b(?:do not|don'?t|dont|never) (?:do|be|make|buy|use|start|say|post|take)\\b|\\bquit your\\b",
-      "match_zh": "^(?:\\s*)(?:拜託)?(?:請)?(?:不要再|別再|千萬不要|千萬別|不要|別|停止|停掉)"
+      "match_zh": "^(?:\\s*)(?:拜託)?(?:請)?(?:不要再|別再|千萬不要|千萬別|不要|別|停止|停掉)",
+      "template_zh": "不要再{常見的做法}了。改成{另一個做法}。",
+      "example_zh": "不要再把 PDF 直接丟給 AI。先整理成一份說明，再讓它讀。",
+      "on_screen_zh": "別再直接上傳 PDF",
+      "best_for_zh": "容易被收藏，也容易引發討論。命令句比陳述句更能抓住人。",
+      "trap_zh": "叫人別做一件根本沒人在做的事。那個習慣必須是觀眾認得自己也有的。"
     },
     {
       "id": 3,
@@ -41,7 +51,12 @@
       "best_for": "New audiences. It positions you as the person who says the quiet part.",
       "trap": "Picking a truth everybody already says. If the comments are agreeing before you finish, it was not a secret.",
       "match": "\\b(?:nobody|no one|nobody ever)\\s+(?:ever\\s+)?(?:tells|told|talks|talked|says|said|mentions|teaches)\\b|\\bwhat (?:nobody|no one) (?:tells|says)\\b",
-      "match_zh": "沒(?:有)?人(?:會)?(?:跟你)?(?:告訴|說過?|教過?|提起|講過)|沒人(?:跟你)?(?:說|講|教|告訴)|什麼事都沒人(?:說|講)"
+      "match_zh": "沒(?:有)?人(?:會)?(?:跟你)?(?:告訴|說過?|教過?|提起|講過)|沒人(?:跟你)?(?:說|講|教|告訴)|什麼事都沒人(?:說|講)",
+      "template_zh": "沒人告訴你，{他們想做成的那件事，其實有個不舒服的真相}。",
+      "example_zh": "沒人告訴你，前面三十支 Reels 本來就幾乎沒人看。",
+      "on_screen_zh": "前三十支都會沒人看",
+      "best_for_zh": "給新觀眾。你會被看成那個把沒人說的話說出來的人。",
+      "trap_zh": "講一個大家都已經在說的「真相」。如果留言在你講完前就開始附和，那就不是秘密。"
     },
     {
       "id": 4,
@@ -52,7 +67,12 @@
       "best_for": "Demos and tool videos. The price gap does the work.",
       "trap": "Overstating the replacement. If it replaced 60% of the job, say 60%, or the comments will say it for you.",
       "match": "\\breplaced?\\b[^.!?]*\\$\\s?\\d|\\$\\s?\\d[^.!?]*\\breplaced?\\b|\\binstead of (?:paying|hiring)\\b",
-      "match_zh": "(?:取代了?|代替了?|改用).{0,24}(?:\\d|\\$|元|塊|萬|免費)|(?:\\d|\\$|元|塊|萬|免費).{0,24}(?:取代|代替)"
+      "match_zh": "(?:取代了?|代替了?|改用).{0,24}(?:\\d|\\$|元|塊|萬|免費)|(?:\\d|\\$|元|塊|萬|免費).{0,24}(?:取代|代替)",
+      "template_zh": "{這個東西}只要{價錢}，就取代了{很貴的東西}。",
+      "example_zh": "這個免費的開源工具，取代了我每個月付兩千塊的剪輯軟體。",
+      "on_screen_zh": "二千塊 → 免費",
+      "best_for_zh": "示範和工具介紹。價差自己會說話。",
+      "trap_zh": "誇大取代了多少。如果只取代六成工作，就說六成，不然留言會幫你說。"
     },
     {
       "id": 5,
@@ -63,7 +83,12 @@
       "best_for": "Process videos where the payoff is speed. Reads instantly on screen.",
       "trap": "A ratio nobody believes. 40 hours to 4 seconds gets treated as a lie even when it is true.",
       "match": "\\bused to take\\b|\\bnow (?:it )?(?:only )?takes?\\b|\\btakes? (?:me )?\\d+\\s*(?:sec|second|min|minute|hour|hr)",
-      "match_zh": "(?:以前|原本|過去|從前).{0,20}(?:要花?|得花?|需要).{0,16}(?:現在|如今).{0,12}(?:只要|只需|變成|剩)|現在(?:只)?(?:要|需|花)?.{0,8}(?:秒鐘?|分鐘|小時)"
+      "match_zh": "(?:以前|原本|過去|從前).{0,20}(?:要花?|得花?|需要).{0,16}(?:現在|如今).{0,12}(?:只要|只需|變成|剩)|現在(?:只)?(?:要|需|花)?.{0,8}(?:秒鐘?|分鐘|小時)",
+      "template_zh": "以前{這件事}要花我{很長的時間}。現在只要{很短的時間}。",
+      "example_zh": "以前寫一則文案要我兩小時。現在二十分鐘就寫完。",
+      "on_screen_zh": "兩小時 → 二十分鐘",
+      "best_for_zh": "重點是變快的過程影片。畫面上一次就看懂。",
+      "trap_zh": "比例沒人相信。四十小時變成四秒，就算是真的，也會被當成假的。"
     },
     {
       "id": 6,
@@ -74,7 +99,12 @@
       "best_for": "Experiments. Pairs with a screen recording of the real dashboard, which is the whole value.",
       "trap": "Not showing the screen. A numbers video with no screen recording is a numbers claim.",
       "match": "\\bi\\s+\\w+(?:ed)?\\s+[^.!?]{0,30}\\bfor\\s+\\d+\\s+(?:days?|weeks?|months?|years?)\\b|\\bhere (?:are|is) (?:the|my)\\b[^.!?]*\\bnumbers\\b|\\bwe(?:'ll| will)? do \\$\\s?\\d",
-      "match_zh": "我.{0,12}(?:連續|堅持)?.{0,8}\\d+\\s*(?:天|週|個月|年).{0,24}(?:數字|數據|結果)|以下是(?:實際)?(?:數字|數據|結果)"
+      "match_zh": "我.{0,12}(?:連續|堅持)?.{0,8}\\d+\\s*(?:天|週|個月|年).{0,24}(?:數字|數據|結果)|以下是(?:實際)?(?:數字|數據|結果)",
+      "template_zh": "我連續{做某件事} {N 天}。這是實際的數字。",
+      "example_zh": "我連續發了60天。這是實際的數字。",
+      "on_screen_zh": "60 天，真實數字",
+      "best_for_zh": "你有紀錄的時候。數字比心得有用。",
+      "trap_zh": "只報好的數字。把失敗的也講出來，信任才站得住。"
     },
     {
       "id": 7,
@@ -85,7 +115,12 @@
       "best_for": "Teaching. The 'not your fault' half stops it reading as an insult, which is what kills this one.",
       "trap": "Skipping the absolution. 'You are doing it wrong' on its own makes people leave rather than learn.",
       "match": "\\b(?:big(?:gest)?|common|the) mistake\\b|\\bmistake (?:that|people|i)\\b|\\byou'?(?:re| are) doing\\b[^.!?]*\\bwrong\\b|\\bdoing (?:it|this) wrong\\b",
-      "match_zh": "(?:最)?(?:大|常見)?的?錯誤|你.{0,8}做錯|做錯了|不是你的錯|你把.{0,12}做錯"
+      "match_zh": "(?:最)?(?:大|常見)?的?錯誤|你.{0,8}做錯|做錯了|不是你的錯|你把.{0,12}做錯",
+      "template_zh": "你把{這件事}做錯了，而且這不是你的錯。{正確做法}。",
+      "example_zh": "你把 IG 文案寫錯了，而且這不是你的錯。它只顯示第一行，後面都被收起來。",
+      "on_screen_zh": "你的文案被切掉了",
+      "best_for_zh": "教學。先讓對方鬆一口氣，再給改法。",
+      "trap_zh": "只罵人不給改法。講完錯，下一句就要說怎麼改。"
     },
     {
       "id": 8,
@@ -96,7 +131,12 @@
       "best_for": "Authority without a credential slide. Works only if the years are real.",
       "trap": "Promising a secret and delivering the brochure. The comments are merciless about this one.",
       "match": "\\bi (?:spent|worked|ran|was|have been)\\b[^.!?]*\\b\\d+\\s*\\+?\\s*years?\\b|\\bwe never (?:told|said|showed)\\b|\\bnobody (?:puts|tells you about)\\b|\\bi (?:sell|sold|run)\\b[^.!?]*\\$\\s?\\d",
-      "match_zh": "我.{0,16}(?:做了|待了|幹了|花了)\\d+\\s*年|我們從來(?:不|沒)(?:說|講|告訴)|裡[面頭]的人從來"
+      "match_zh": "我.{0,16}(?:做了|待了|幹了|花了)\\d+\\s*年|我們從來(?:不|沒)(?:說|講|告訴)|裡[面頭]的人從來",
+      "template_zh": "我在{這個領域}做了{N 年}。有些話我們從來不會公開講。",
+      "example_zh": "我做了6年內容。這是我們從來不會公開講的事。",
+      "on_screen_zh": "6 年裡頭的人",
+      "best_for_zh": "你真的在裡面待過。內部視角比教學更有吸引力。",
+      "trap_zh": "假裝內幕。你沒待過就不要裝，觀眾聞得到。"
     },
     {
       "id": 9,
@@ -107,7 +147,12 @@
       "best_for": "Saves and sends, which are the two metrics that move reach the most.",
       "trap": "The artifact not being on screen. If they cannot screenshot it, there is nothing to steal.",
       "match": "^\\s*steal\\b|\\bsteal (?:this|these|my)\\b|^\\s*(?:here'?s|this is) (?:the|my) (?:exact|literal)\\b",
-      "match_zh": "^(?:\\s*)(?:偷走|直接拿|照抄|抄走|拿走)這|這[是份].{0,10}(?:直接)?(?:拿去用|照做|照抄)|我花了.{0,16}才(?:寫好|做好|調好)"
+      "match_zh": "^(?:\\s*)(?:偷走|直接拿|照抄|抄走|拿走)這|這[是份].{0,10}(?:直接)?(?:拿去用|照做|照抄)|我花了.{0,16}才(?:寫好|做好|調好)",
+      "template_zh": "直接拿走這份{東西}。我花了{時間}才調到能用。",
+      "example_zh": "直接拿走這份開頭公式。我花了兩年才調好。",
+      "on_screen_zh": "直接拿走",
+      "best_for_zh": "你有一份別人可以立刻用的東西。",
+      "trap_zh": "東西不夠具體。說「拿走這個方法」可是沒拿出方法，就只是標題黨。"
     },
     {
       "id": 10,
@@ -118,7 +163,12 @@
       "best_for": "Qualifying hard. Fewer people stay, and the ones who do are the ones who buy.",
       "trap": "A situation so broad it qualifies nobody. 'If you want to grow' is not a situation.",
       "match": "^\\s*if (?:you|i|we|your|my|they)\\b",
-      "match_zh": "^(?:\\s*)如果(?:你|妳|您|我|我們|你的|妳的|您的)"
+      "match_zh": "^(?:\\s*)如果(?:你|妳|您|我|我們|你的|妳的|您的)",
+      "template_zh": "如果你{具體的處境}，接下來{短時間}可以解決。",
+      "example_zh": "如果你的 Reels 有觀看、卻沒有人追蹤，接下來四十秒會說明為什麼。",
+      "on_screen_zh": "有觀看卻沒追蹤？",
+      "best_for_zh": "點名一種很具體的困境。對的人會停下來。",
+      "trap_zh": "情境寫得太寬。「如果你想成功」等於沒說。"
     },
     {
       "id": 11,
@@ -129,7 +179,12 @@
       "best_for": "Retention through the middle: naming a favourite gives people a reason to stay past three.",
       "trap": "N above seven. Nobody believes you have nine good ones, and you do not.",
       "match": "^\\s*(?:here are\\s+)?\\d+\\s+\\w+|\\bnumber \\d+\\b|\\b(?:three|four|five|seven|ten)\\s+\\w+\\s+(?:every|that|you)\\b",
-      "match_zh": "^(?:\\s*)(?:這裡有)?\\d+\\s*(?:個|件|招|種|個方法|個技巧|個步驟|個習慣)|第[一二三四五六七八九十\\d]+個?是?(?:沒人|最)"
+      "match_zh": "^(?:\\s*)(?:這裡有)?\\d+\\s*(?:個|件|招|種|個方法|個技巧|個步驟|個習慣)|第[一二三四五六七八九十\\d]+個?是?(?:沒人|最)",
+      "template_zh": "{N} 個能{帶來結果}的{方法}。第 {k} 個是最少人用的。",
+      "example_zh": "五個讓人願意收藏的文案改法。第四個最少人做。",
+      "on_screen_zh": "五招，第四招最少人用",
+      "best_for_zh": "清單型內容。把最好的那個藏在中間，人會看到完。",
+      "trap_zh": "第 k 個其實沒有比較特別。觀眾會覺得被釣。"
     },
     {
       "id": 12,
@@ -140,7 +195,12 @@
       "best_for": "Selling to the people who already said no once.",
       "trap": "Inventing the objection. Pull it verbatim from a DM or a comment, including the bad grammar.",
       "match": "^\\s*[\\\"“'][^\\\"”']{5,120}[\\\"”'][,.]?\\s*(?:fine|ok|okay|sure|right|here)",
-      "match_zh": "(?:常聽到|越來越常聽到|很多人(?:都)?(?:說|會說|一聽到|覺得)|大家都在說).{0,16}[「『\\\"“]|[「『\\\"“][^」』\\\"”]{5,80}[」』\\\"”][，。,]?\\s*(?:好|沒關係|的確|是啊|其實|行)"
+      "match_zh": "(?:常聽到|越來越常聽到|很多人(?:都)?(?:說|會說|一聽到|覺得)|大家都在說).{0,16}[「『\\\"“]|[「『\\\"“][^」』\\\"”]{5,80}[」』\\\"”][，。,]?\\s*(?:好|沒關係|的確|是啊|其實|行)",
+      "template_zh": "「{他們真正會說的反對}。」沒關係。這是仍然行得通的版本。",
+      "example_zh": "「我不要出鏡。」沒關係。這是不用露臉、還是講得清楚的做法。",
+      "on_screen_zh": "「我討厭出鏡」",
+      "best_for_zh": "先把反對說出來，對方才聽得進去後面的解法。",
+      "trap_zh": "反對不是觀眾真的會說的話。要抄他們的原話，不要自己編。"
     },
     {
       "id": 13,
@@ -151,7 +211,12 @@
       "best_for": "Anything visual. The cut between the two frames is the hook, the words are secondary.",
       "trap": "Three levers. Name one thing that changed or the transformation stops being believable.",
       "match": "\\b(?:this|that) was\\b[^.!?]*[.!?]\\s*(?:this|that) is\\b|\\bbefore\\b[^.!?]*\\bafter\\b|\\bi (?:look|looked) back at\\b",
-      "match_zh": "(?:這[是個]|以前|原本).{0,30}(?:現在是|改成了|後來變成)|(?:之前|以前).{0,24}之後"
+      "match_zh": "(?:這[是個]|以前|原本).{0,30}(?:現在是|改成了|後來變成)|(?:之前|以前).{0,24}之後",
+      "template_zh": "{先給舊的樣子}。{再給新的樣子}。{一句話說明改變了什麼}。",
+      "example_zh": "這是我三月的個人檔，現在是這個樣子。我只改了名字欄。",
+      "on_screen_zh": "三月 ／ 現在",
+      "best_for_zh": "畫面本身就是證據。適合個人檔、作品、流程前後對照。",
+      "trap_zh": "只靠口頭講「差很多」，畫面卻看不出差別。"
     },
     {
       "id": 14,
@@ -162,7 +227,12 @@
       "best_for": "Cutting a broad audience down to the one that converts. Send rate goes up because people tag each other.",
       "trap": "A group so large it is not a callout. 'Entrepreneurs' is not a group.",
       "match": "^\\s*(?:every|all|any)\\s+\\w+|^\\s*[a-z][\\w ]{2,28}(?:ers|ists|ors|ants)\\b\\s*[,:]|^\\s*for (?:viewers|people|anyone|those|everyone)\\b|^\\s*(?:attention|listen up)\\b",
-      "match_zh": "^(?:\\s*)(?:所有|每一位|凡是).{0,16}(?:的人|們)[，：:]?|^(?:\\s*).{2,16}的人[，：:]"
+      "match_zh": "^(?:\\s*)(?:所有|每一位|凡是).{0,16}(?:的人|們)[，：:]?|^(?:\\s*).{2,16}的人[，：:]",
+      "template_zh": "{特定的一群人}，這就是你們一直沒處理的那件事。",
+      "example_zh": "每週都在發 Reels 的人：這是你一直沒打開的洞察報告。",
+      "on_screen_zh": "在發 Reels 的人看過來",
+      "best_for_zh": "精準點名。對的人會覺得你在跟他說話。",
+      "trap_zh": "點名太寬。「所有想成功的人」等於沒點名。"
     },
     {
       "id": 15,
@@ -173,7 +243,12 @@
       "best_for": "People at the start, which is most of the audience. High comment rate.",
       "trap": "Making the change sound like luck. If the answer is 'I got lucky', there is no video.",
       "match": "\\bmy first\\s+\\d+\\b|\\bfirst\\s+\\d+\\s+(?:reels?|videos?|posts?|clients?|months?)\\b",
-      "match_zh": "我(?:的)?前\\s*\\d+\\s*(?:支|則|篇|條)|前\\s*\\d+\\s*(?:支|則)?(?:Reels|影片|貼文|短影音)"
+      "match_zh": "我(?:的)?前\\s*\\d+\\s*(?:支|則|篇|條)|前\\s*\\d+\\s*(?:支|則)?(?:Reels|影片|貼文|短影音)",
+      "template_zh": "我前面 {N} {次嘗試}幾乎沒有效果。第 {N+1} 次改了這一件事。",
+      "example_zh": "我前47支 Reels，平均只有300次觀看。第48支到了40萬。只改了一件事。",
+      "on_screen_zh": "47 支沒人看，然後是這支",
+      "best_for_zh": "你有夠長的失敗紀錄。對比越大越有力。",
+      "trap_zh": "數字是編的。這一種最經不起查。"
     },
     {
       "id": 16,
@@ -184,7 +259,12 @@
       "best_for": "Search. A question typed the way people type it is what Instagram search is matching against.",
       "trap": "Tidying the question up. The value is that it is in their words, typos and all.",
       "match": "^\\s*[\\\"“']?(?:how|what|what'?s|why|when|where|who|which|can|should|do|does|did|is|are|have you|would you)\\b[^?]{3,110}\\?",
-      "match_zh": "^(?:\\s*)[「『\\\"“]?(?:如何|怎麼|為什麼|為甚麼|哪裡|哪個|什麼|有沒有|可不可以|能不能|是不是).{2,40}[？?]"
+      "match_zh": "^(?:\\s*)[「『\\\"“]?(?:如何|怎麼|為什麼|為甚麼|哪裡|哪個|什麼|有沒有|可不可以|能不能|是不是).{2,40}[？?]",
+      "template_zh": "「{完完全全照他問的話}」——這個問題我每週都會被問到。",
+      "example_zh": "「怎麼才能每週都發、又不會厭惡這件事？」這個問題我每週都會被問到。",
+      "on_screen_zh": "每週都有人問",
+      "best_for_zh": "用觀眾的原話當開頭。限動問答和留言區是現成素材。",
+      "trap_zh": "問題是你自己編的，卻裝作有人問過。"
     },
     {
       "id": 17,
@@ -195,7 +275,12 @@
       "best_for": "Comments. People arrive already holding an opinion, which is the point.",
       "trap": "Refusing to pick. A comparison with a diplomatic ending is a video with no ending.",
       "match": "\\b(?:vs\\.?|versus)\\b|\\bdifferences? between\\b|\\b(?:a|the) or (?:b|the)\\b",
-      "match_zh": "\\b(?:vs\\.?|versus)\\b|對決|(?:兩者|兩邊)(?:比較|對比)|選哪個"
+      "match_zh": "\\b(?:vs\\.?|versus)\\b|對決|(?:兩者|兩邊)(?:比較|對比)|選哪個",
+      "template_zh": "{A} 對上 {B}。我兩邊都做了{一段時間}，差距比想像中大。",
+      "example_zh": "輪播圖對上 Reels。我兩邊比較了九十天，結果一邊完勝。",
+      "on_screen_zh": "輪播圖 vs Reels",
+      "best_for_zh": "你真的兩邊都試過。比較本身就是理由。",
+      "trap_zh": "只試過一邊，卻寫成像對決。那是假裝實驗。"
     },
     {
       "id": 18,
@@ -206,7 +291,12 @@
       "best_for": "Screen recordings and anything with a visible result. No setup at all, the hand is already moving.",
       "trap": "A result that takes twelve seconds to arrive. If the payoff is slow, cut to it and show the wait afterwards.",
       "match": "^\\s*watch (?:what|this|me)\\b|^\\s*(?:let me|lemme) show you\\b|^\\s*repeat after me\\b",
-      "match_zh": "^(?:\\s*)(?:你先看|先看(?:我|這)|看我怎麼|看這[個段].{0,8}怎麼|跟著我做|看我做)"
+      "match_zh": "^(?:\\s*)(?:你先看|先看(?:我|這)|看我怎麼|看這[個段].{0,8}怎麼|跟著我做|看我做)",
+      "template_zh": "{直接從動作中間開始，人已經在做了。}你看這會變成怎樣。",
+      "example_zh": "你先看，我把對手的文案貼進去之後會怎樣。",
+      "on_screen_zh": "先看這段",
+      "best_for_zh": "示範、實測、螢幕操作。開頭不要介紹，直接做。",
+      "trap_zh": "前面先講三十秒原理。那就不是冷開場了。"
     },
     {
       "id": 19,
@@ -217,7 +307,12 @@
       "best_for": "Urgency that is real. Platform changes, seasonal windows, policy updates.",
       "trap": "Manufactured urgency. One fake deadline and every future one is discounted.",
       "match": "\\bbefore (?:you|it|they|the)\\b[^.!?]*\\b(?:change|changes|end|ends|close|closes|expires|goes)\\b|\\bchanges on\\b|\\bby 20\\d\\d\\b",
-      "match_zh": "在.{0,16}之前(?:先|要|得)|(?:之前|以前)要先.{0,12}(?:改|做|處理)|即將.{0,8}(?:改|到期|截止)"
+      "match_zh": "在.{0,16}之前(?:先|要|得)|(?:之前|以前)要先.{0,12}(?:改|做|處理)|即將.{0,8}(?:改|到期|截止)",
+      "template_zh": "{某件事}會在{某個時間}改變。在那之前先{做一個動作}。",
+      "example_zh": "再發之前要先改封面。九宮格會被裁切。",
+      "on_screen_zh": "再發之前先改封面",
+      "best_for_zh": "真的有截止點。緊迫感要建立在事實上。",
+      "trap_zh": "假期限。「趕快做，不然就晚了」卻沒有真正的日期或後果。"
     },
     {
       "id": 20,
@@ -228,7 +323,12 @@
       "best_for": "Relief. Very high save rate, because it removes a blocker rather than adding a task.",
       "trap": "Removing the blocker and putting nothing in its place. The second half is the whole video.",
       "match": "\\byou (?:do not|don'?t|dont) need\\b|\\bstop (?:trying to|worrying about)\\b",
-      "match_zh": "(?:你|妳|您)不用(?:再|懂|會)?|(?:你|妳|您)不必|(?:你|妳|您)不需要|不用再(?:等|訂閱|買|花|裝|學)"
+      "match_zh": "(?:你|妳|您)不用(?:再|懂|會)?|(?:你|妳|您)不必|(?:你|妳|您)不需要|不用再(?:等|訂閱|買|花|裝|學)",
+      "template_zh": "你不用再{大家都說你必須有的那件事}。",
+      "example_zh": "你不用先找好定位。你只要先想得出一個具體的對象。",
+      "on_screen_zh": "你不用先有定位",
+      "best_for_zh": "幫觀眾卸下一件大家以為必要、其實不必的事。",
+      "trap_zh": "允許太過。說「什麼都不用」會變成空話。"
     },
     {
       "id": 21,
@@ -239,7 +339,12 @@
       "best_for": "Stories. Starting mid-scene makes the viewer feel they arrived late, which is a reason to stay.",
       "trap": "Never going back to fill in the gap. Deliver the setup by second eight or it reads as a mistake.",
       "match": "^\\s*(?:\\.\\.\\.|…)|^\\s*(?:and (?:that'?s|that is|then) when|so (?:he|she|they) (?:said|asked))\\b|^\\s*(?:uh|um)\\b",
-      "match_zh": "^(?:\\s*)(?:……|\\.\\.\\.|…)|^(?:\\s*)(?:然後他就|結果他(?:說|問))"
+      "match_zh": "^(?:\\s*)(?:……|\\.\\.\\.|…)|^(?:\\s*)(?:然後他就|結果他(?:說|問))",
+      "template_zh": "……然後就是{轉折發生的那一刻}。",
+      "example_zh": "……然後他就問我，能不能把錢退回去。前三天他才剛說可以。",
+      "on_screen_zh": "他要退費",
+      "best_for_zh": "故事型。從高潮前一秒開始，不要從背景開始。",
+      "trap_zh": "省略號後面沒有真正的轉折。只是慢熱的開頭，裝成中途插入。"
     },
     {
       "id": 22,
@@ -249,7 +354,12 @@
       "on_screen": "NICE GUYS FINISH FIRST",
       "best_for": "Comments. The viewer has to stop and check whether they misheard you.",
       "trap": "Flipping a saying nobody says. The original has to be a reflex, or the inversion is just a sentence.",
-      "match": "^\\s*[A-Za-z][\\w' ]{2,34}\\b(?:finish|finishes|win|wins|lose|loses|beats?|is|are)\\s+(?:first|last|dead|wrong|right|better|overrated|underrated)\\b"
+      "match": "^\\s*[A-Za-z][\\w' ]{2,34}\\b(?:finish|finishes|win|wins|lose|loses|beats?|is|are)\\s+(?:first|last|dead|wrong|right|better|overrated|underrated)\\b",
+      "template_zh": "{把一句大家都知道的話，反過來說}。",
+      "example_zh": "好人反而先到終點。",
+      "on_screen_zh": "好人反而先到",
+      "best_for_zh": "一句話就能站住。反轉要真的有內容接在後面。",
+      "trap_zh": "只是為反轉而反轉，後面講不圓。這種句型的中文辨認太容易誤判，所以不提供 match_zh；寫作時仍可使用這個公式。"
     },
     {
       "id": 23,
@@ -260,7 +370,12 @@
       "best_for": "Sends. A number a person can repeat at dinner gets sent to somebody.",
       "trap": "A statistic you cannot source. Say where it came from in the video or do not use it.",
       "match": "^\\s*\\d[\\d,.]*\\s?%|\\b\\d[\\d,.]*\\s?%\\s+of\\b",
-      "match_zh": "^(?:\\s*)\\d[\\d,.]*\\s?%|^(?:\\s*)(?:[一二三四五六七八九十]+|[0-9]+)成"
+      "match_zh": "^(?:\\s*)\\d[\\d,.]*\\s?%|^(?:\\s*)(?:[一二三四五六七八九十]+|[0-9]+)成",
+      "template_zh": "{某群人}裡有 {N}% {讓人意外的事實}。",
+      "example_zh": "三成的高中畢業生，之後再也沒讀過一本書。",
+      "on_screen_zh": "三成此後沒再讀書",
+      "best_for_zh": "你有一個站得住的數字。數字本身就是鉤子。",
+      "trap_zh": "來源不清楚，或把小樣本講成普遍事實。"
     },
     {
       "id": 24,
@@ -271,7 +386,12 @@
       "best_for": "Anything physical or visual. The object is the hook and the words are captions on it.",
       "trap": "Holding the thing up without saying what it changes. A reveal with no stake is an advert.",
       "match": "^\\s*(?:so,?\\s+)?(?:this|these|here) (?:is|are)\\s+(?:the\\s+)?(?:new|my new)\\b|^\\s*(?:so,?\\s+)?this (?:new|tiny|little)\\b|^\\s*this \\w+ has (?:the|a)\\b",
-      "match_zh": "^(?:\\s*)(?:所以[，,，]?)?這(?:就是|是)(?:我的)?新(?:的|款|版)"
+      "match_zh": "^(?:\\s*)(?:所以[，,，]?)?這(?:就是|是)(?:我的)?新(?:的|款|版)",
+      "template_zh": "這就是新的{東西}。",
+      "example_zh": "這是新的用法，它修好了我最討厭的那一個問題。",
+      "on_screen_zh": "就是這個新的",
+      "best_for_zh": "新品、新做法、新版本。開頭直接給東西看。",
+      "trap_zh": "「新」只出現在嘴上，畫面還是舊的。"
     },
     {
       "id": 25,
@@ -282,7 +402,12 @@
       "best_for": "Proof when the user does not have their own number yet. Third-person is allowed if it is true.",
       "trap": "No name and no link. An anonymous miracle is a rumour.",
       "match": "\\bthere (?:was|is) (?:one|a|this)\\b|\\b(?:one|a) (?:guy|girl|creator|student|founder|kid|client|friend) (?:i know |who |that )(?:\\w+ed|grew|made|built|went|took|got|hit)\\b|\\bwe had a new\\b",
-      "match_zh": "有一個(?:人|創作者|學生|客戶|朋友).{0,20}(?:在.{0,12}(?:天|週|個月|年)內|(?:漲了|做到|做出|成長))"
+      "match_zh": "有一個(?:人|創作者|學生|客戶|朋友).{0,20}(?:在.{0,12}(?:天|週|個月|年)內|(?:漲了|做到|做出|成長))",
+      "template_zh": "有一個人，在{時間}裡{做出結果}。",
+      "example_zh": "有一個創作者，在一個月內漲了十萬個追蹤。",
+      "on_screen_zh": "一個月十萬追蹤",
+      "best_for_zh": "你自己還沒有數字，但有真實的第三者案例時。",
+      "trap_zh": "沒有名字也沒有出處。匿名奇蹟聽起來像謠言。"
     },
     {
       "id": 26,
@@ -293,10 +418,32 @@
       "best_for": "One-claim videos with no story attached. It is the most common shape in the wild and the easiest to write badly.",
       "trap": "A superlative with a soft answer. If the second half is 'consistency', you have said nothing and the comments will tell you.",
       "match": "^\\s*(?:the\\s+)?(?:fastest|quickest|best|worst|biggest|greatest|easiest|hardest|only|number one|#1|most important)\\s+\\w+|\\bthe (?:fastest|best|worst|biggest|greatest|only) way to\\b",
-      "match_zh": "^(?:\\s*)(?:最(?:快|好|差|大|簡單|難|重要)|唯一|第一)(?:的)?(?:方法|辦法|方式|途徑|路)?"
+      "match_zh": "^(?:\\s*)(?:最(?:快|好|差|大|簡單|難|重要)|唯一|第一)(?:的)?(?:方法|辦法|方式|途徑|路)?",
+      "template_zh": "最{快／好／唯一}的{方法}，就是{答案}。",
+      "example_zh": "最快建立信心的方法，就是累積你自己無法反駁的證據。",
+      "on_screen_zh": "最快的方法",
+      "best_for_zh": "只有一個主張、沒有故事的影片。最好寫，也最容易寫爛。",
+      "trap_zh": "最高級後面接一個軟答案。如果下半句是「持之以恆」，等於沒說。"
+    },
+    {
+      "id": 27,
+      "name": "Keyword Drop",
+      "template": "Comment {KEYWORD} and I will send you {the thing}.",
+      "example": "Comment GUIDE and I will send you the checklist.",
+      "on_screen": "COMMENT GUIDE",
+      "best_for": "When you have a useful resource and want a conversation, not just a view. Common on accounts that trade a keyword comment for a file or a DM.",
+      "trap": "Promising the file and then asking three qualifying questions first. That is a bait and switch, and it is remembered.",
+      "match": "(?i)\\bcomment (?:the word |[\\\"'])?[A-Za-z0-9]{2,}[\\\"']?[^.!?\\n]{0,60}\\b(?:i(?:'ll| will)|and i(?:'ll| will)) (?:send|dm|message)\\b|\\bcomment [\\\"']?[A-Za-z0-9]{2,}[\\\"']? and (?:get|i(?:'ll| will) send)\\b",
+      "match_zh": "(?:留言|回覆留言|在留言區)(?:[「『\\\"“].{1,12}[」』\\\"”]|[^\\n。！？]{0,16})?(?:就(?:傳|送)|我(?:就)?(?:會)?(?:把[^\\n。！？]{0,12})?(?:傳|送)(?:給你)?)",
+      "template_zh": "留言「{關鍵字}」，我就把{東西}傳給你。",
+      "example_zh": "留言「懶人包」，我就把這份整理傳給你。",
+      "on_screen_zh": "留言「懶人包」",
+      "best_for_zh": "你有一份別人用得上的資料，而且想開始對話，不只是要觀看。台灣帳號很常用這一種。",
+      "trap_zh": "答應要給資料，卻先問三個資格問題。那是釣完再改條件，對方會記得。關鍵字要短，最好 2～4 個中文字，並在影片裡說一次。"
     }
   ],
   "classify_order": [
+    27,
     1,
     23,
     5,

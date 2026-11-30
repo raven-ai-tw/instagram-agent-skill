@@ -123,7 +123,9 @@ def pass_typographic_zh(text):
 
 
 def pass_typographic(text, lex):
-    if is_cjk(text):
+    # Short captions (4+ CJK chars) must still use Chinese punctuation.
+    # is_cjk() stays at 10 characters for structural / sentence checks.
+    if len(CJK_RE.findall(text)) >= 4:
         return pass_typographic_zh(text)
     hits = []
     for entry in lex["typographic"]:

@@ -36,6 +36,13 @@ SENT_RE = re.compile(r"[^.!?。！？]+[.!?。！？]*")
 CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
 CJK_CPM = 270.0
 CONCRETE_RE = re.compile(r"\$\s?\d|\b\d[\d,.]*\b|(?<!^)\b[A-Z][a-z]{2,}\b", re.MULTILINE)
+# zh-tw fork: Arabic digits next to CJK have no Latin word boundary, so
+# CONCRETE_RE missed "發了60天". Chinese numerals with a unit also count.
+ZH_CONCRETE_ARABIC = re.compile(r"\$\s?\d[\d,]*(?:\.\d+)?|(?<![A-Za-z0-9])\d[\d,]*(?:\.\d+)?")
+ZH_CONCRETE_NUMERAL = re.compile(
+    r"百分之[一二三四五六七八九十百千萬兩]+"
+    r"|[一二三四五六七八九十百千萬兩]+(?:個|次|天|週|年|分鐘|小時|秒鐘?|塊|元|萬|倍|%|則|篇|支|人|粉|成)"
+)
 STOPWORDS = {
     "the", "a", "an", "and", "or", "but", "if", "of", "to", "in", "on", "for",
     "with", "that", "this", "it", "is", "are", "was", "were", "be", "been",
@@ -58,6 +65,24 @@ def spoken_words(text, wpm=165.0):
     """Latin words plus CJK characters converted to word-equivalents."""
     zh = len(CJK_RE.findall(text))
     return len(words(text)) + zh * (wpm / CJK_CPM)
+
+
+def concrete_count(text):
+    """Numbers and names in a beat. Chinese path does not use \\b around digits."""
+    if len(CJK_RE.findall(text)) >= 4:
+        spans = []
+        for rx in (ZH_CONCRETE_ARABIC, ZH_CONCRETE_NUMERAL):
+            for m in rx.finditer(text):
+                spans.append((m.start(), m.end()))
+        spans.sort(key=lambda s: (s[0], -(s[1] - s[0])))
+        picked = []
+        for s in spans:
+            if any(s[0] < p[1] and s[1] > p[0] for p in picked):
+                continue
+            picked.append(s)
+        names = re.findall(r"\b[A-Z][A-Za-z]{1,}\b", text)
+        return len(picked) + len(names)
+    return len(CONCRETE_RE.findall(text))
 
 
 def zh_bigrams(text):
@@ -118,7 +143,7 @@ def analyse(raw, wpm=165, target=None):
             "dur": round(dur, 2),
             "words": n,
             "text": text,
-            "concrete": len(CONCRETE_RE.findall(text)),
+            "concrete": concrete_count(text),
             "label": "",
             "flags": [],
         })
@@ -184,10 +209,17 @@ def analyse(raw, wpm=165, target=None):
         if abs(delta) <= target * 0.1:
             notes.append(f"Length is on target ({total:.1f}s against {target}s).")
         elif delta > 0:
-            notes.append(f"{delta:.1f}s over target. Cut about {int(delta * wps)} words.")
+            if any(len(CJK_RE.findall(r["text"])) >= 4 for r in rows):
+                notes.append(f"{delta:.1f}s over target. Cut about {int(delta * CJK_CPM / 60)} Chinese characters.")
+            else:
+                notes.append(f"{delta:.1f}s over target. Cut about {int(delta * wps)} words.")
         else:
-            notes.append(f"{-delta:.1f}s under target. Either add {int(-delta * wps)} words "
-                         "or shoot it short. Short is usually right.")
+            if any(len(CJK_RE.findall(r["text"])) >= 4 for r in rows):
+                notes.append(f"{-delta:.1f}s under target. Either add {int(-delta * CJK_CPM / 60)} Chinese characters "
+                             "or shoot it short. Short is usually right.")
+            else:
+                notes.append(f"{-delta:.1f}s under target. Either add {int(-delta * wps)} words "
+                             "or shoot it short. Short is usually right.")
 
     return {
         "wpm": wpm, "target": target,

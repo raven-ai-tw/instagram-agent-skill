@@ -38,12 +38,22 @@ HASHTAG_LIMIT = 5        # Instagram's cap per post or reel since 18 Dec 2025,
 
 # zh-tw fork: \w so #潛水 and #自製錶面 count as tags. The original matched
 # ASCII only and silently undercounted Chinese hashtags against the cap of 5.
-HASHTAG_RE = re.compile(r"(?:^|\s)(#\w+)")
+# zh-tw fork: also allow a tag after CJK (開頭#潛水), not only after a space.
+# Still require a non-ASCII-letter boundary so "foo#bar" is not a tag.
+HASHTAG_RE = re.compile(r"(?:^|(?<![A-Za-z0-9_]))(#\w+)")
 MENTION_RE = re.compile(r"(?:^|\s)(@[A-Za-z0-9_.]+)")
-LINK_RE = re.compile(r"https?://\S+|\bwww\.\S+|\b[a-z0-9-]+\.(?:com|co|io|net|org|ai|app)/\S*",
+LINK_RE = re.compile(r"https?://\S+|\bwww\.\S+|\b[a-z0-9-]+\.(?:com|co|io|net|org|ai|app|tw|com\.tw)/\S*",
                      re.IGNORECASE)
 EMOJI_RE = re.compile(r"[\U0001F300-\U0001FAFF☀-➿←-⇿️]")
 CONCRETE_RE = re.compile(r"\$\s?\d|\b\d[\d,.]*\b|(?<!^)\b[A-Z][a-z]{2,}\b", re.MULTILINE)
+CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
+ZH_CONCRETE_RE = re.compile(
+    r"\$\s?\d[\d,]*(?:\.\d+)?"
+    r"|(?<![A-Za-z0-9])\d[\d,]*(?:\.\d+)?"
+    r"|百分之[一二三四五六七八九十百千萬兩]+"
+    r"|[一二三四五六七八九十百千萬兩]+(?:個|次|天|週|年|分鐘|小時|秒鐘?|塊|元|萬|倍|%|則|篇|支|人|粉|成)"
+    r"|\b[A-Z][A-Za-z]{1,}\b"
+)
 
 ASKS = [
     (re.compile(r"(?i)\bcomment (?:the word |\")?[A-Z0-9]{2,}\b"), "comment a keyword"),
@@ -67,7 +77,11 @@ ASKS = [
 
 FILLER_TAGS = {"#viral", "#fyp", "#explore", "#explorepage", "#foryou", "#foryoupage",
                "#trending", "#instagood", "#love", "#follow", "#like4like", "#reels",
-               "#reelsinstagram", "#viralreels", "#instadaily"}
+               "#reelsinstagram", "#viralreels", "#instadaily",
+               # zh-tw fork: empty topic labels common on Taiwan Instagram.
+               # Intentionally not "#台灣": that can be a real topic label.
+               "#推薦", "#必看", "#分享", "#追蹤", "#按讚", "#點讚", "#收藏", "#熱門",
+               "#爆款", "#追蹤我"}
 
 
 def visible_window(text, cut):
@@ -151,9 +165,10 @@ def analyse(text, cut=TRUNCATE, keywords=None):
     else:
         add("FIRST LINE", "PASS", f"{len(first_line)} characters, lands whole")
 
-    add("HOOK IS CONCRETE", "PASS" if CONCRETE_RE.search(window) else "WARN",
-        f"{len(CONCRETE_RE.findall(window))} number(s) or name(s) in the visible window"
-        + ("" if CONCRETE_RE.search(window) else " - nothing checkable before the tap"))
+    concrete_rx = ZH_CONCRETE_RE if len(CJK_RE.findall(window)) >= 4 else CONCRETE_RE
+    add("HOOK IS CONCRETE", "PASS" if concrete_rx.search(window) else "WARN",
+        f"{len(concrete_rx.findall(window))} number(s) or name(s) in the visible window"
+        + ("" if concrete_rx.search(window) else " - nothing checkable before the tap"))
 
     if len(tags) > HASHTAG_LIMIT:
         add("HASHTAGS", "FAIL", f"{len(tags)} tags, over Instagram's cap of {HASHTAG_LIMIT}. "
@@ -169,7 +184,7 @@ def analyse(text, cut=TRUNCATE, keywords=None):
 
     if not tags:
         add("TAG PLACEMENT", "PASS", "no tags to place")
-    elif any(re.search(r"(?:^|\s)" + re.escape(t) + r"\b", window) for t in tags):
+    elif any(re.search(r"(?:^|(?<![A-Za-z0-9_]))" + re.escape(t) + r"(?!\w)", window) for t in tags):
         add("TAG PLACEMENT", "WARN", "a hashtag is inside the visible window, "
                                      "spending feed space on a label")
     else:
