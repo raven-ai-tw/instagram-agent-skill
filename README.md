@@ -1,3 +1,5 @@
+> **台灣繁體中文修改版**：這個 fork 加上了繁體中文支援，中文說明請看 [README.zh-TW.md](README.zh-TW.md)。原專案：[Jakeschincariol/instagram-agent-skill](https://github.com/Jakeschincariol/instagram-agent-skill)。
+
 # The Instagram agent skill
 
 Thirteen Claude skills that run an Instagram account. Free, MIT, no signup, no
