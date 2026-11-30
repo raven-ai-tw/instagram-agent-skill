@@ -237,18 +237,39 @@ def scan_structures(text, lex):
     return flags
 
 
+# Lowercase handles and brand names at a sentence start are intentional,
+# not a leftover from a deleted opener. "notepad.view 你好" must not become
+# "Notepad.view 你好"; "iPhone" must not become "IPhone".
+_HANDLE_TOKEN = re.compile(r"[a-z0-9]+(?:[._][a-z0-9]+)+")
+_CAMEL_BRAND = re.compile(r"[a-z][A-Z]")  # iPhone, iOS, eBay, macOS
+_SENT_LOWER = re.compile(r"(?:^|(?<=[.!?] )|(?<=[.!?]\n)|(?<=\n))(\s*)([a-z])")
+_ORIG_LOWER_START = re.compile(r"(?:^|[.!?]\s+|\n)\s*([a-z][^\s]*)")
+
+
 def restore_capitals(original, text):
     """Deleting an opener leaves the next word lower case.
 
     Only fix it for writers who capitalise their sentences in the first place:
     a deliberately lower-case voice is a style, not an artefact, and shouting
     over it would be exactly the kind of thing this script exists to stop.
+    Also leave lowercase handles (@name, notepad.view) and camel-case brand
+    names (iPhone) alone: those were written that way on purpose.
     """
     starts = re.findall(r"(?:^|[.!?]\s+|\n)\s*([A-Za-z])", original)
     if not starts or sum(1 for c in starts if c.isupper()) * 2 < len(starts):
         return text
-    return re.sub(r"(?:^|(?<=[.!?] )|(?<=[.!?]\n)|(?<=\n))\s*([a-z])",
-                  lambda m: m.group(0)[:-1] + m.group(1).upper(), text)
+    keep = {m.group(1) for m in _ORIG_LOWER_START.finditer(original)}
+
+    def repl(m):
+        rest = text[m.end() - 1:]
+        if _HANDLE_TOKEN.match(rest) or _CAMEL_BRAND.match(rest):
+            return m.group(0)
+        tok = re.match(r"[A-Za-z0-9._'@]+", rest)
+        if tok and tok.group(0) in keep:
+            return m.group(0)
+        return m.group(1) + m.group(2).upper()
+
+    return _SENT_LOWER.sub(repl, text)
 
 
 def humanize(text, lex):

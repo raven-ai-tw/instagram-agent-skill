@@ -36,6 +36,29 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 HOOKS = os.path.join(HERE, "..", "ig-reel", "hooks.json")
 WORD_RE = re.compile(r"[A-Za-z0-9$%'’-]+")
 
+# zh-tw fork ---------------------------------------------------------------
+# The original classified hooks with English-only regexes and counted only
+# Latin words, so a Chinese hook was always "unclassified" and 0-2 words long.
+# match_zh lives on each formula in hooks.json; CJK length uses the same
+# spoken-word equivalent as hookscore.py (4.5 chars/sec vs 2.75 English words).
+CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
+CJK_WORD = 2.75 / 4.5
+
+
+def is_cjk(text):
+    return len(CJK_RE.findall(text)) >= 4
+
+
+def hook_len(text):
+    """Latin word count for English (identical to upstream). For Chinese,
+    add spoken-word equivalents of CJK characters."""
+    latin = len(WORD_RE.findall(text))
+    zh = len(CJK_RE.findall(text))
+    if zh == 0:
+        return latin
+    return round(latin + zh * CJK_WORD)
+# ---------------------------------------------------------------------------
+
 try:                                              # optional: score the hooks too
     sys.path.insert(0, os.path.join(HERE, "..", "ig-reel"))
     from hookscore import run as score_hook       # noqa: E402
@@ -50,14 +73,28 @@ def load_formulas(path):
         return None
     by_id = {h["id"]: h for h in d["hooks"]}
     order = d.get("classify_order") or sorted(by_id)
-    return [(by_id[i]["id"], by_id[i]["name"],
-             re.compile(by_id[i]["match"], re.IGNORECASE)) for i in order if i in by_id]
+    out = []
+    for i in order:
+        if i not in by_id:
+            continue
+        h = by_id[i]
+        pat = re.compile(h["match"], re.IGNORECASE)
+        pat_zh = re.compile(h["match_zh"]) if h.get("match_zh") else None
+        out.append((h["id"], h["name"], pat, pat_zh))
+    return out
 
 
 def classify(hook, formulas):
     if not formulas:
         return None, "unclassified"
-    for fid, name, pattern in formulas:
+    # Chinese hooks use match_zh first so English patterns with Unicode \w
+    # (for example a leading number) cannot steal the label.
+    if is_cjk(hook):
+        for fid, name, pattern, pattern_zh in formulas:
+            if pattern_zh and pattern_zh.search(hook):
+                return fid, name
+        return None, "unclassified"
+    for fid, name, pattern, pattern_zh in formulas:
         if pattern.search(hook):
             return fid, name
     return None, "unclassified"
@@ -98,7 +135,7 @@ def analyse(rows, formulas):
         r["baseline"] = base
         r["outlier"] = round(r["views"] / base, 2) if base else None
         r["formula_id"], r["formula"] = classify(r["hook"], formulas)
-        r["words"] = len(WORD_RE.findall(r["hook"]))
+        r["words"] = hook_len(r["hook"])
         if score_hook:
             _, overall, verdict, _ = score_hook(r["hook"])
             r["hook_score"], r["hook_verdict"] = round(overall, 1), verdict
