@@ -27,7 +27,14 @@ import re
 import sys
 
 WORD_RE = re.compile(r"[A-Za-z0-9$%'’-]+")
-SENT_RE = re.compile(r"[^.!?]+[.!?]*")
+SENT_RE = re.compile(r"[^.!?。！？]+[.!?。！？]*")
+# zh-tw fork: Chinese characters were invisible to the word counter, so a
+# 30-second Chinese script timed out at about 5 seconds. Each CJK character now
+# counts as 2.75 / 4.5 = 0.61 of an English word: ~4.5 characters a second
+# (~270 a minute) is a normal Taiwanese Mandarin speaking rate. Override with
+# --cpm once you have timed yourself.
+CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
+CJK_CPM = 270.0
 CONCRETE_RE = re.compile(r"\$\s?\d|\b\d[\d,.]*\b|(?<!^)\b[A-Z][a-z]{2,}\b", re.MULTILINE)
 STOPWORDS = {
     "the", "a", "an", "and", "or", "but", "if", "of", "to", "in", "on", "for",
@@ -47,6 +54,17 @@ def words(text):
     return WORD_RE.findall(re.sub(r"(?<=\d),(?=\d)", "", text))
 
 
+def spoken_words(text, wpm=165.0):
+    """Latin words plus CJK characters converted to word-equivalents."""
+    zh = len(CJK_RE.findall(text))
+    return len(words(text)) + zh * (wpm / CJK_CPM)
+
+
+def zh_bigrams(text):
+    run = "".join(CJK_RE.findall(text))
+    return {run[i:i + 2] for i in range(len(run) - 1)}
+
+
 def pretty(token):
     """Put the thousands separator back for display."""
     return re.sub(r"(\d)(?=(\d{3})+$)", r"\1,", token)
@@ -63,7 +81,7 @@ def split_beats(raw, wps):
     for line in [l.strip() for l in raw.splitlines()]:
         if not line:
             continue
-        if len(words(line)) / wps <= MAX_BEAT * 1.5:
+        if spoken_words(line, wps * 60) / wps <= MAX_BEAT * 1.5:
             beats.append(line)
             continue
         # Long paragraph: break it at sentence ends so the timings mean
@@ -71,8 +89,9 @@ def split_beats(raw, wps):
         parts = [p.strip() for p in SENT_RE.findall(line) if p.strip()]
         buf = ""
         for part in parts:
-            candidate = (buf + " " + part).strip()
-            if buf and len(words(candidate)) / wps > MAX_BEAT:
+            sep = "" if CJK_RE.search(part[:1] or "") else " "
+            candidate = (buf + sep + part).strip()
+            if buf and spoken_words(candidate, wps * 60) / wps > MAX_BEAT:
                 beats.append(buf)
                 buf = part
             else:
@@ -90,7 +109,8 @@ def analyse(raw, wpm=165, target=None):
 
     rows, clock = [], 0.0
     for i, text in enumerate(beats):
-        n = len(words(text))
+        n = spoken_words(text, wpm)
+        n = int(n) if float(n).is_integer() else round(n, 1)
         dur = n / wps
         rows.append({
             "n": i + 1,
@@ -119,7 +139,8 @@ def analyse(raw, wpm=165, target=None):
     if rows[0]["dur"] > HOOK_WINDOW:
         rows[0]["flags"].append(f"hook runs {rows[0]['dur']:.1f}s, past the {HOOK_WINDOW:.0f}s mark")
         notes.append(f"Beat 1 takes {rows[0]['dur']:.1f}s to say. Cut it to "
-                     f"{int(HOOK_WINDOW * wps)} words or fewer, or the hook lands after "
+                     f"{int(HOOK_WINDOW * wps)} words (about {int(HOOK_WINDOW * CJK_CPM / 60)} Chinese "
+                     "characters) or fewer, or the hook lands after "
                      "the decision has been made.")
     if rows[0]["concrete"] == 0:
         notes.append("Beat 1 has no number and no name in it. Hooks without something "
@@ -149,6 +170,8 @@ def analyse(raw, wpm=165, target=None):
     first = {w.lower() for w in words(rows[0]["text"]) if w.lower() not in STOPWORDS}
     last = {w.lower() for w in words(rows[-1]["text"]) if w.lower() not in STOPWORDS}
     loop = sorted(pretty(w) for w in first & last)
+    # Chinese has no spaces, so compare two-character chunks instead of words.
+    loop += sorted(zh_bigrams(rows[0]["text"]) & zh_bigrams(rows[-1]["text"]))
     if loop:
         notes.append(f"Loops: the last beat repeats \"{', '.join(loop[:3])}\" from the hook. "
                      "Second watches are free reach.")
@@ -169,7 +192,7 @@ def analyse(raw, wpm=165, target=None):
     return {
         "wpm": wpm, "target": target,
         "total_seconds": round(total, 2),
-        "total_words": sum(r["words"] for r in rows),
+        "total_words": round(sum(r["words"] for r in rows)),
         "beats": rows,
         "notes": notes,
     }
@@ -196,10 +219,14 @@ def main():
     ap.add_argument("input", nargs="?", default="-", help="script file, or - for stdin")
     ap.add_argument("--wpm", type=float, default=165, help="speaking rate (default 165)")
     ap.add_argument("--target", type=float, help="target length in seconds")
+    ap.add_argument("--cpm", type=float, default=270,
+                    help="Chinese speaking rate in characters per minute (default 270)")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
 
     raw = sys.stdin.read() if args.input == "-" else open(args.input, encoding="utf-8").read()
+    global CJK_CPM
+    CJK_CPM = args.cpm
     a = analyse(raw, wpm=args.wpm, target=args.target)
     if not a:
         print("empty script", file=sys.stderr)

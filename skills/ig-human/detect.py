@@ -38,6 +38,27 @@ CONTRACTIONS = re.compile(r"\b\w+'(?:s|t|re|ve|ll|d|m)\b", re.IGNORECASE)
 PRONOUNS = re.compile(r"\b(i|me|my|mine|we|us|our|you|your)\b", re.IGNORECASE)
 NUMBERS = re.compile(r"\b\d[\d,.]*%?\b|\$\d")
 PROPER = re.compile(r"(?<![.!?]\s)(?<!^)\b[A-Z][a-z]{2,}\b", re.MULTILINE)
+# zh-tw fork ---------------------------------------------------------------
+# Chinese text has no spaces, so the original saw a Chinese draft as a handful
+# of "words": every check came back "too short to judge" (50) or scored the
+# wrong thing. In Chinese mode one CJK character counts as 0.6 of a word
+# (about 1.6 characters per English word, a common rough conversion),
+# sentences split on 。！？, and VOICE looks for spoken particles and 我／你
+# instead of English contractions.
+CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
+ZH_SENT_RE = re.compile(r"[^。！？!?\n]+[。！？!?]*")
+ZH_PARTICLES = re.compile(r"吧|啦|喔|哦|欸|嘛|啊|呢|耶|囉|齁|其實|超|蠻|真的|有夠")
+ZH_PRONOUNS = re.compile(r"我|你|妳|您|咱")
+ZH_WORD = 0.6
+
+
+def is_cjk(text):
+    return len(CJK_RE.findall(text)) >= 10
+
+
+def n_words(text):
+    return len(WORD_RE.findall(text)) + len(CJK_RE.findall(text)) * ZH_WORD
+# ---------------------------------------------------------------------------
 
 
 def clamp(n):
@@ -52,7 +73,13 @@ def scale(value, human, machine):
 
 
 def sentences(text):
+    if is_cjk(text):
+        return [s.strip() for s in ZH_SENT_RE.findall(text) if len(CJK_RE.findall(s)) > 5]
     return [s.strip() for s in SENT_RE.findall(text) if len(s.split()) > 2]
+
+
+def sent_len(s):
+    return len(CJK_RE.findall(s)) if CJK_RE.search(s) else len(s.split())
 
 
 def words(text):
@@ -61,7 +88,7 @@ def words(text):
 
 def check_burstiness(text):
     """Humans vary sentence length hard. Models write even."""
-    lens = [len(s.split()) for s in sentences(text)]
+    lens = [sent_len(s) for s in sentences(text)]
     if len(lens) < 4:
         return 50.0, "too short to judge"
     mean = statistics.mean(lens)
@@ -72,10 +99,10 @@ def check_burstiness(text):
 
 def check_specificity(text):
     """Numbers, names and concrete nouns. Slop is abstract."""
-    w = words(text)
-    if len(w) < 25:
+    nw = n_words(text)
+    if nw < 25:
         return 50.0, "too short to judge"
-    per100 = 100 / len(w)
+    per100 = 100 / nw
     hits = len(NUMBERS.findall(text)) + len(set(PROPER.findall(text)))
     density = hits * per100
     score = scale(density, human=6.0, machine=0.5)
@@ -84,10 +111,15 @@ def check_specificity(text):
 
 def check_slop(text, lex):
     """Stock vocabulary density against the lexicon."""
-    w = words(text)
-    if not w:
+    nw = n_words(text)
+    if not nw:
         return 50.0, "empty"
     hits, found = 0, []
+    for entry in lex.get("zh_phrases", []):
+        n = text.count(entry["find"])
+        if n:
+            hits += n
+            found.append(entry["find"])
     for entry in lex["words"] + lex["phrases"]:
         pattern = re.compile(r"\b" + re.escape(entry["find"]).replace(r"\ ", r"\s+") + r"\b",
                              re.IGNORECASE)
@@ -95,7 +127,7 @@ def check_slop(text, lex):
         if n:
             hits += n
             found.append(entry["find"])
-    density = hits * 100 / len(w)
+    density = hits * 100 / nw
     score = scale(density, human=0.0, machine=4.0)
     detail = f"{hits} stock terms, {density:.1f} per 100 words"
     if found:
@@ -108,7 +140,8 @@ def check_fingerprint(text):
     invisible = sum(1 for c in text if unicodedata.category(c) == "Cf")
     em = text.count("—")
     curly = sum(text.count(c) for c in "‘’“”")
-    ellip = text.count("…")
+    # 「……」 is correct Chinese punctuation, so it is not a tell in Chinese.
+    ellip = 0 if is_cjk(text) else text.count("…")
     nbsp = sum(text.count(c) for c in "   ")
     total = invisible * 4 + em * 2 + curly + ellip + nbsp
     per1k = total * 1000 / max(len(text), 1)
@@ -120,15 +153,19 @@ def check_fingerprint(text):
 
 def check_voice(text, lex):
     """Contractions, person, and the shapes models default to."""
-    w = words(text)
-    if len(w) < 25:
+    nw = n_words(text)
+    if nw < 25:
         return 50.0, "too short to judge"
-    per100 = 100 / len(w)
+    per100 = 100 / nw
     contractions = len(CONTRACTIONS.findall(text)) * per100
     person = len(PRONOUNS.findall(text)) * per100
+    zh = is_cjk(text)
+    if zh:
+        contractions += len(ZH_PARTICLES.findall(text)) * per100
+        person += len(ZH_PRONOUNS.findall(text)) * per100
     tells = 0
     names = []
-    for s in lex["structures"]:
+    for s in lex["structures"] + lex.get("zh_structures", []):
         try:
             n = len(re.compile(s["regex"], re.MULTILINE).findall(text))
         except re.error:
@@ -144,7 +181,8 @@ def check_voice(text, lex):
     if uniform:
         score -= 12
         names.append("uniform-bullets")
-    detail = (f"{contractions:.1f} contractions, {person:.1f} personal pronouns "
+    detail = (f"{contractions:.1f} {'spoken particles' if zh else 'contractions'}, "
+              f"{person:.1f} personal pronouns "
               f"per 100 words, {tells} structural tell(s)")
     if names:
         detail += " [" + ", ".join(names[:4]) + "]"
@@ -216,7 +254,7 @@ def main():
         })
 
     if args.json:
-        print(json.dumps(payload if args.compare else payload[0], indent=2))
+        print(json.dumps(payload if args.compare else payload[0], indent=2, ensure_ascii=False))
         return
 
     for (name, text), p in zip(targets, payload):

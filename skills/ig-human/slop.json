@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "note": "Lexicon used by humanize.py and detect.py. Replacements are plain-English and keep the sentence grammatical. The last block of each list is Instagram-specific: caption and voiceover slop that does not show up on other platforms. Edit freely - it is meant to be yours.",
+  "note": "Lexicon used by humanize.py and detect.py. Replacements are plain-English and keep the sentence grammatical. The last block of each list is Instagram-specific: caption and voiceover slop that does not show up on other platforms. Edit freely - it is meant to be yours. zh-tw fork: zh_phrases and zh_structures are matched without word boundaries, because Chinese has no spaces.",
   "invisible": [
     {
       "cp": "U+200B",
@@ -1020,6 +1020,288 @@
       "regex": "(?i)\\b(?:follow for more|tag someone who|double tap if|share this if|comment below if)\\b",
       "name": "Reflex follow or tag bait",
       "fix": "Ask for the one action this post actually earns. The generic ask trains the audience to ignore every ask."
+    }
+  ],
+  "zh_phrases": [
+    {
+      "find": "在這個快速變化的時代",
+      "replace": "現在",
+      "family": "openers"
+    },
+    {
+      "find": "在這個瞬息萬變的時代",
+      "replace": "現在",
+      "family": "openers"
+    },
+    {
+      "find": "在當今數位時代",
+      "replace": "現在",
+      "family": "openers"
+    },
+    {
+      "find": "在當今社會",
+      "replace": "現在",
+      "family": "openers"
+    },
+    {
+      "find": "隨著科技的不斷發展",
+      "replace": "",
+      "family": "openers"
+    },
+    {
+      "find": "隨著人工智慧的快速發展",
+      "replace": "",
+      "family": "openers"
+    },
+    {
+      "find": "值得一提的是",
+      "replace": "",
+      "family": "connectives"
+    },
+    {
+      "find": "值得注意的是",
+      "replace": "",
+      "family": "connectives"
+    },
+    {
+      "find": "總而言之",
+      "replace": "總之",
+      "family": "closers"
+    },
+    {
+      "find": "綜上所述",
+      "replace": "總之",
+      "family": "closers"
+    },
+    {
+      "find": "總結來說",
+      "replace": "總之",
+      "family": "closers"
+    },
+    {
+      "find": "讓我們一起",
+      "replace": "一起",
+      "family": "closers"
+    },
+    {
+      "find": "不容錯過",
+      "replace": "值得一看",
+      "family": "closers"
+    },
+    {
+      "find": "深入探討",
+      "replace": "聊聊",
+      "family": "verbs"
+    },
+    {
+      "find": "深入了解",
+      "replace": "看懂",
+      "family": "verbs"
+    },
+    {
+      "find": "深度解析",
+      "replace": "拆開來看",
+      "family": "verbs"
+    },
+    {
+      "find": "賦能",
+      "replace": "幫上忙",
+      "family": "verbs"
+    },
+    {
+      "find": "助力",
+      "replace": "幫助",
+      "family": "verbs"
+    },
+    {
+      "find": "解鎖",
+      "replace": "學會",
+      "family": "verbs"
+    },
+    {
+      "find": "釋放無限可能",
+      "replace": "",
+      "family": "verbs"
+    },
+    {
+      "find": "釋放潛力",
+      "replace": "發揮",
+      "family": "verbs"
+    },
+    {
+      "find": "開啟全新篇章",
+      "replace": "開始",
+      "family": "verbs"
+    },
+    {
+      "find": "打造",
+      "replace": "做",
+      "family": "verbs"
+    },
+    {
+      "find": "提升效率",
+      "replace": "省時間",
+      "family": "verbs"
+    },
+    {
+      "find": "無縫",
+      "replace": "直接",
+      "family": "adjectives"
+    },
+    {
+      "find": "至關重要",
+      "replace": "很重要",
+      "family": "adjectives"
+    },
+    {
+      "find": "不可或缺",
+      "replace": "少不了",
+      "family": "adjectives"
+    },
+    {
+      "find": "革命性的",
+      "replace": "新的",
+      "family": "adjectives"
+    },
+    {
+      "find": "顛覆性的",
+      "replace": "新的",
+      "family": "adjectives"
+    },
+    {
+      "find": "前所未有的",
+      "replace": "少見的",
+      "family": "adjectives"
+    },
+    {
+      "find": "無與倫比的",
+      "replace": "很強的",
+      "family": "adjectives"
+    },
+    {
+      "find": "精彩絕倫",
+      "replace": "很精彩",
+      "family": "adjectives"
+    },
+    {
+      "find": "一站式",
+      "replace": "一次",
+      "family": "adjectives"
+    },
+    {
+      "find": "全方位",
+      "replace": "完整",
+      "family": "adjectives"
+    },
+    {
+      "find": "強大的",
+      "replace": "好用的",
+      "family": "adjectives"
+    },
+    {
+      "find": "無限可能",
+      "replace": "更多可能",
+      "family": "nouns"
+    },
+    {
+      "find": "小夥伴們",
+      "replace": "大家",
+      "family": "nouns"
+    },
+    {
+      "find": "寶子們",
+      "replace": "大家",
+      "family": "nouns"
+    },
+    {
+      "find": "家人們",
+      "replace": "大家",
+      "family": "nouns"
+    },
+    {
+      "find": "乾貨",
+      "replace": "重點",
+      "family": "nouns"
+    },
+    {
+      "find": "絕絕子",
+      "replace": "很讚",
+      "family": "adjectives"
+    },
+    {
+      "find": "記得點讚關注",
+      "replace": "",
+      "family": "closers"
+    },
+    {
+      "find": "記得按讚追蹤",
+      "replace": "",
+      "family": "closers"
+    },
+    {
+      "find": "追蹤我看更多",
+      "replace": "",
+      "family": "closers"
+    },
+    {
+      "find": "標記一個需要的朋友",
+      "replace": "",
+      "family": "closers"
+    },
+    {
+      "find": "快分享給需要的人",
+      "replace": "",
+      "family": "closers"
+    }
+  ],
+  "zh_structures": [
+    {
+      "id": "zh-not-only",
+      "regex": "(?:不僅|不只|不單)[^。！？\\n]{1,30}(?:更|還|而且|也)",
+      "name": "「不僅 X，更 Y」",
+      "fix": "只說你真正要講的那一件事，刪掉鋪陳的那一半。"
+    },
+    {
+      "id": "zh-not-but",
+      "regex": "(?:這|它)?不(?:只)?是[^。！？\\n]{1,30}[，,]\\s*而是",
+      "name": "「不是 X，而是 Y」",
+      "fix": "直接講 Y。先否定再翻轉是最明顯的套路。"
+    },
+    {
+      "id": "zh-the-result",
+      "regex": "(?m)^\\s*(?:結果呢|重點來了|你猜怎麼著|答案是)[？?：:]?\\s*$",
+      "name": "單獨一行的自問自答（結果呢？）",
+      "fix": "把答案直接寫出來，不用先停頓。"
+    },
+    {
+      "id": "zh-in-summary",
+      "regex": "(?m)^\\s*(?:總而言之|綜上所述|總結來說|總之)",
+      "name": "總結開頭（總而言之）",
+      "fix": "刪掉這句開場，最後一句話自己會收尾。"
+    },
+    {
+      "id": "zh-in-this-video",
+      "regex": "(?:在這支影片|這支影片(?:中|裡)|今天(?:要)?(?:跟|和)大家(?:分享|聊聊|介紹))",
+      "name": "影片開場白（今天要跟大家分享）",
+      "fix": "刪掉，從重點那句開始。"
+    },
+    {
+      "id": "zh-stop-scroll",
+      "regex": "(?m)^\\s*(?:先?別滑走|不要滑走|別急著滑)",
+      "name": "「別滑走」",
+      "fix": "要人別滑走，就證明你還沒抓住他。"
+    },
+    {
+      "id": "zh-follow-bait",
+      "regex": "(?:記得(?:按讚|點讚|追蹤|關注)|追蹤我看更多|標記一個|雙擊|點兩下愛心)",
+      "name": "討互動（記得按讚追蹤）",
+      "fix": "刪掉，或換成一個具體的行動（留言關鍵字）。"
+    },
+    {
+      "id": "zh-engagement-bait",
+      "regex": "(?:你覺得呢|你怎麼看|有人跟我一樣嗎)[？?]\\s*$",
+      "name": "結尾討留言（你覺得呢？）",
+      "fix": "問一個具體、能回答的問題，或不要問。"
     }
   ]
 }

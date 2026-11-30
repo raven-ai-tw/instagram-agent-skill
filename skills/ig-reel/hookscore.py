@@ -45,6 +45,54 @@ NUMBER_RE = re.compile(
     re.IGNORECASE)
 PROPER_RE = re.compile(r"(?<!^)\b[A-Z][a-z]{2,}\b")
 HASHTAG_RE = re.compile(r"(?:^|\s)#\w+")
+
+# --- Traditional / Simplified Chinese support (zh-tw fork) ------------------
+# The original counted only Latin words, so a Chinese hook scored as one or two
+# "words" and every check went wrong. Chinese is spoken at roughly 4.5
+# characters a second (about 270 a minute), against 165 English words a minute
+# (2.75 a second), so one CJK character counts as 2.75 / 4.5 = 0.61 of a word.
+CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
+CJK_WORD = 2.75 / 4.5
+ZH_STAKES = [
+    "沒人", "沒有人", "不要", "不用", "不必", "別再", "停止", "千萬", "錯", "失敗",
+    "損失", "虧", "浪費", "花了", "省下", "省了", "免費", "只能", "只要", "只有",
+    "竟然", "居然", "其實", "真相", "秘密", "祕密", "危險", "風險", "後悔", "取代",
+    "刪掉", "放棄", "不會", "沒", "不", "別", "才", "卻", "但", "改不壞", "第一",
+    # Chinese counterparts of before / until / instead / still / already in
+    # the English STAKES list: a before-and-after is tension too.
+    "以前", "之前", "原本", "直到", "改用", "還在", "已經", "而是",
+]
+ZH_WEAK_OPENERS = [
+    "大家好", "哈囉", "嗨", "各位", "今天", "那個", "其實今天", "這支影片", "這部影片",
+    "在這支影片", "我想", "我要跟", "跟大家", "你知道嗎", "你有沒有",
+]
+ZH_IMPERATIVES = ["別", "不要", "停", "試試", "看", "收藏", "存起來", "偷學", "照抄", "記住"]
+ZH_YOU = re.compile(r"你|妳|您")
+ZH_I = re.compile(r"我")
+
+
+def cjk_count(text):
+    return len(CJK_RE.findall(text))
+
+
+def is_cjk(text):
+    return cjk_count(text) >= 4
+
+
+def zh_payload_pos(text):
+    """Index, in CJK characters from the start, of the first stake or number."""
+    body = re.sub(r"\s+", "", text)
+    best = None
+    for word in ZH_STAKES:
+        i = body.find(word)
+        if i >= 0 and (best is None or i < best):
+            best = i
+    for pat in (r"\d", r"[A-Z][A-Za-z]+"):
+        m = re.search(pat, body)
+        if m and (best is None or m.start() < best):
+            best = m.start()
+    return best
+# ---------------------------------------------------------------------------
 EMOJI_RE = re.compile(r"[\U0001F300-\U0001FAFF☀-➿]")
 
 # Spoken hooks say their numbers out loud. "Zero dollars" and "twenty grand"
@@ -96,6 +144,12 @@ IMPERATIVES = {
 }
 
 DEALBREAKERS = [
+    (re.compile(r"^\s*(?:先?別滑走|不要滑走|別急著滑|先停一下)"),
+     "Opens with \"別滑走\". Asking for attention proves you have not earned it."),
+    (re.compile(r"(?:這支影片|這部影片|今天(?:要)?(?:跟大家|和大家)?(?:分享|聊聊|介紹))"),
+     "Video preamble (這支影片／今天要分享). Delete it and open on the payoff."),
+    (re.compile(r"^\s*(?:大家好|哈囉|嗨|各位)"),
+     "Greeting (大家好). Nobody came to the feed to be greeted."),
     (re.compile(r"(?i)^\s*(?:stop scrolling|don'?t scroll)"),
      "Opens with \"stop scrolling\". Asking for attention proves you have not earned it."),
     (re.compile(r"(?i)\b(?:in (?:this|today'?s) (?:video|reel)|i'?m going to show you|i'?ll show you how)\b"),
@@ -121,9 +175,22 @@ def words(text):
 def check_length(text):
     """A hook has to land before the thumb moves. Roughly two seconds."""
     w = words(text)
-    n = len(w)
-    secs = n / 2.75                      # ~165 words per minute, spoken
+    zh = cjk_count(text)
+    n = round(len(w) + zh * CJK_WORD)    # CJK characters as spoken-word equivalents
+    secs = len(w) / 2.75 + zh / 4.5      # ~165 wpm English, ~270 chars/min Chinese
     chars = len(text.strip())
+    if zh:
+        if 5 <= n <= 12:
+            score = 100.0
+        elif n < 5:
+            score = clamp(100 - (5 - n) * 20)
+        else:
+            score = clamp(100 - (n - 12) * 11)
+        # A CJK character is twice as wide on screen, so 30 of them is two lines.
+        if zh + len(w) > 30:
+            score -= 12
+        return clamp(score), (f"{zh} CJK chars + {len(w)} Latin words (~{n} word-equivalents), "
+                              f"~{secs:.1f}s spoken (want ~2-4s)")
     if 5 <= n <= 12:
         score = 100.0
     elif n < 5:
@@ -142,6 +209,14 @@ def check_specificity(text):
     low = [w.lower().strip("'’") for w in words(text)]
     spoken = [w for w in low if w in SPOKEN_NUMBERS or w in MONEY_WORDS]
     hits = len(nums) + len(propers) + len(spoken)
+    if is_cjk(text):
+        # Latin names inside Chinese text (Grok Bot, Garmin) are concrete too,
+        # including at the start of the line, and so are Chinese numerals.
+        latin = set(re.findall(r"\b[A-Z][A-Za-z]{1,}\b", text)) - propers
+        zh_nums = re.findall(r"[一二三四五六七八九十百千萬兩]+(?:個|次|天|週|年|分鐘|小時|塊|元|萬|倍|%)", text)
+        propers |= latin
+        hits = len(nums) + len(propers) + len(zh_nums)
+        nums = nums + zh_nums
     score = 15.0 if hits == 0 else clamp(45 + hits * 30)
     found = ", ".join(nums[:2] + sorted(propers)[:2] + spoken[:2])
     return score, (f"{hits} concrete marker(s)" + (f": {found}" if found else
@@ -153,6 +228,9 @@ def check_stakes(text):
     w = [x.lower().strip("'’") for x in words(text)]
     hits = [x for x in w if x in STAKES]
     markers = sorted(set(hits))
+    if is_cjk(text):
+        markers += [z for z in ZH_STAKES if z in text and not any(z in m and z != m for m in ZH_STAKES if m in text)]
+        markers = sorted(set(markers))
     if re.search(r"\$\s?\d", text):
         markers.append("a price")
     n = len(markers)
@@ -164,6 +242,22 @@ def check_stakes(text):
 
 def check_frontload(text):
     """The interesting word cannot be in position nine."""
+    if is_cjk(text):
+        body = re.sub(r"\s+", "", text)
+        hit_opener = next((o for o in ZH_WEAK_OPENERS if body.startswith(o)), None)
+        penalty = 30 if hit_opener else 0
+        pos = zh_payload_pos(text)
+        # Positions measured in characters; ~5 characters is the first second.
+        if pos is None:
+            base, where = 30.0, "no payload word anywhere in the line"
+        elif pos <= 5:
+            base, where = 100.0, f"payload at character {pos + 1}"
+        elif pos <= 10:
+            base, where = 70.0, f"payload at character {pos + 1}, could move forward"
+        else:
+            base, where = 40.0, f"payload at character {pos + 1}, too late"
+        detail = where + (f"; weak opener \"{hit_opener}\"" if hit_opener else "")
+        return clamp(base - penalty), detail
     w = words(text)
     if not w:
         return 0.0, "empty"
@@ -201,6 +295,13 @@ def check_address(text):
     """Aimed at one viewer, or floating in the air."""
     low = text.lower()
     w = [x.lower().strip("'’") for x in words(text)]
+    if is_cjk(text):
+        if ZH_YOU.search(text):
+            return 100.0, "speaks to the viewer (你)"
+        if any(text.strip().startswith(i) for i in ZH_IMPERATIVES):
+            return 90.0, "imperative opener"
+        if ZH_I.search(text):
+            return 70.0, "first person (我), no viewer named"
     if re.search(r"\b(you|your|you're|youre|yourself)\b", low):
         return 100.0, "speaks to the viewer"
     if w and w[0] in IMPERATIVES:

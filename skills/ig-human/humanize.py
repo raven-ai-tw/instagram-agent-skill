@@ -38,6 +38,17 @@ LEX = os.path.join(HERE, "slop.json")
 
 URL_RE = re.compile(r"https?://\S+|www\.\S+|\S+@\S+\.\S+")
 SENT_RE = re.compile(r"[^.!?\n]+[.!?]*")
+# zh-tw fork ---------------------------------------------------------------
+# The original lexicon and every pattern were English. On Chinese text it
+# deleted nothing but the invisible characters, turned 「——」 into an ASCII
+# comma in the middle of a Chinese sentence, and turned 「……」 into "......".
+CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
+ZH_SENT_RE = re.compile(r"[^。！？!?\n]+[。！？!?]*")
+
+
+def is_cjk(text):
+    return len(CJK_RE.findall(text)) >= 10
+# ---------------------------------------------------------------------------
 
 
 def load_lexicon(path=LEX):
@@ -93,7 +104,27 @@ def pass_invisible(text, lex):
     return text, hits
 
 
+def pass_typographic_zh(text):
+    """Chinese punctuation: a dash becomes a full-width comma, curly quotes
+    become the corner brackets Taiwan uses, and 「……」 stays, because it is the
+    correct Chinese ellipsis and not a machine tell."""
+    hits = []
+    for pat, name, to in [(r"\s*—{1,2}\s*", "— EM DASH", "，"),
+                          (r"[“]", "“ LEFT DOUBLE QUOTE", "「"), (r"[”]", "” RIGHT DOUBLE QUOTE", "」"),
+                          (r"[‘]", "‘ LEFT SINGLE QUOTE", "『"), (r"[’](?![a-z])", "’ RIGHT SINGLE QUOTE", "』"),
+                          (r"•", "• BULLET", "-"), (r"→", "→ RIGHTWARDS ARROW", "->")]:
+        n = len(re.findall(pat, text))
+        if n:
+            hits.append({"name": name, "count": n, "to": to})
+            text = re.sub(pat, to, text)
+    text = re.sub(r"，\s*([，。！？；：、])", r"\1", text)
+    text = re.sub(r"(?m)^，", "", text)
+    return text, hits
+
+
 def pass_typographic(text, lex):
+    if is_cjk(text):
+        return pass_typographic_zh(text)
     hits = []
     for entry in lex["typographic"]:
         ch = entry["from"]
@@ -161,12 +192,25 @@ def pass_lexical(text, lex):
     # a splice ("is important, also, it's proof"). Promote it to a full stop.
     text = re.sub(r",\s*(also|so|still|basically|in the end)\s*,\s*",
                   lambda m: ". " + m.group(1)[0].upper() + m.group(1)[1:] + ", ", text)
+    # Chinese stock phrases: no word boundaries in Chinese, so match literally.
+    for entry in sorted(lex.get("zh_phrases", []), key=lambda e: len(e["find"]), reverse=True):
+        n = text.count(entry["find"])
+        if not n:
+            continue
+        hits.append({"find": entry["find"], "replace": entry["replace"] or "(deleted)",
+                     "count": n, "family": entry["family"]})
+        text = text.replace(entry["find"], entry["replace"])
+    if lex.get("zh_phrases"):
+        text = re.sub(r"[，、]\s*([，。！？；：])", r"\1", text)
+        text = re.sub(r"([。！？!?])\s*[，、]", r"\1", text)
+        text = re.sub(r"(?m)^[ \t]*[，、；：]+", "", text)
+        text = re.sub(r"(?m)^[ \t]+$", "", text)
     return text, hits
 
 
 def scan_structures(text, lex):
     flags = []
-    for s in lex["structures"]:
+    for s in lex["structures"] + lex.get("zh_structures", []):
         try:
             pattern = re.compile(s["regex"], re.MULTILINE)
         except re.error:
@@ -175,7 +219,11 @@ def scan_structures(text, lex):
         if found:
             flags.append({"name": s["name"], "count": len(found), "fix": s["fix"]})
     # Sentence-length uniformity is structural too.
-    lens = [len(s.split()) for s in SENT_RE.findall(text) if len(s.split()) > 2]
+    if is_cjk(text):
+        lens = [len(CJK_RE.findall(s)) for s in ZH_SENT_RE.findall(text)
+                if len(CJK_RE.findall(s)) > 5]
+    else:
+        lens = [len(s.split()) for s in SENT_RE.findall(text) if len(s.split()) > 2]
     if len(lens) >= 4:
         mean = sum(lens) / len(lens)
         var = sum((n - mean) ** 2 for n in lens) / len(lens)

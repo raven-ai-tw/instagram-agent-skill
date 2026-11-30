@@ -26,6 +26,7 @@ import json
 import re
 import sys
 import textwrap
+import unicodedata
 
 LIMIT = 2200             # Instagram's hard caption limit.
 TRUNCATE = 125           # Roughly where the feed cuts to "... more".
@@ -35,7 +36,9 @@ HASHTAG_LIMIT = 5        # Instagram's cap per post or reel since 18 Dec 2025,
                          # rather than many generic ones, can improve both your
                          # content's performance and people's experience".
 
-HASHTAG_RE = re.compile(r"(?:^|\s)(#[A-Za-z0-9_]+)")
+# zh-tw fork: \w so #潛水 and #自製錶面 count as tags. The original matched
+# ASCII only and silently undercounted Chinese hashtags against the cap of 5.
+HASHTAG_RE = re.compile(r"(?:^|\s)(#\w+)")
 MENTION_RE = re.compile(r"(?:^|\s)(@[A-Za-z0-9_.]+)")
 LINK_RE = re.compile(r"https?://\S+|\bwww\.\S+|\b[a-z0-9-]+\.(?:com|co|io|net|org|ai|app)/\S*",
                      re.IGNORECASE)
@@ -51,6 +54,15 @@ ASKS = [
     (re.compile(r"(?i)\blink in (?:my )?bio\b"), "link in bio"),
     (re.compile(r"(?i)\b(?:swipe|tap) (?:through|left|right|for|to)\b"), "swipe or tap"),
     (re.compile(r"(?i)\btell me\b|\bwhat would you\b|\bwhich one\b"), "answer a question"),
+    # zh-tw fork: Chinese calls to action.
+    (re.compile(r"留言\s*[「『\"“]?\s*[\w]{1,8}\s*[」』\"”]?"), "comment a keyword"),
+    (re.compile(r"私訊(?:我|給我)?|傳訊息給我"), "DM me"),
+    (re.compile(r"(?:先)?收藏(?:起來|這篇|這則)?|存起來"), "save this"),
+    (re.compile(r"分享給"), "share this"),
+    (re.compile(r"追蹤(?:我|一下)"), "follow"),
+    (re.compile(r"連結在(?:個人)?(?:檔案|主頁|簡介|bio)"), "link in bio"),
+    (re.compile(r"往(?:左|右)滑"), "swipe or tap"),
+    (re.compile(r"告訴我|你會選哪|你選哪"), "answer a question"),
 ]
 
 FILLER_TAGS = {"#viral", "#fyp", "#explore", "#explorepage", "#foryou", "#foryoupage",
@@ -64,14 +76,40 @@ def visible_window(text, cut):
     return flat if len(flat) <= cut else flat[:cut]
 
 
+def _w(ch):
+    return 2 if unicodedata.east_asian_width(ch) in ("W", "F") else 1
+
+
+def _dwidth(text):
+    return sum(_w(c) for c in text)
+
+
+def _wrap_wide(raw, width):
+    """textwrap counts characters; CJK characters take two columns. Wrap by
+    display width so the box lines up for Chinese, Japanese and Korean."""
+    if all(_w(c) == 1 for c in raw):
+        return textwrap.wrap(raw, width) or [""]
+    out, cur = [], ""
+    # Keep Latin words whole; every CJK character is its own break point.
+    for tok in re.findall(r"[A-Za-z0-9$%@#'_.:/-]+|\s+|.", raw):
+        if _dwidth(cur) + _dwidth(tok) > width and cur:
+            out.append(cur.rstrip())
+            cur = tok.lstrip()
+        else:
+            cur += tok
+    out.append(cur)
+    return out
+
+
 def render_box(window, truncated, out=sys.stdout, width=52):
     print("\n  WHAT THE FEED SHOWS", file=out)
     print("  +" + "-" * (width + 2) + "+", file=out)
     lines = []
     for raw in window.split("\n"):
-        lines.extend(textwrap.wrap(raw, width) or [""])
+        lines.extend(_wrap_wide(raw, width))
     for line in lines[:8]:
-        print(f"  | {line:<{width}} |", file=out)
+        pad = " " * max(0, width - _dwidth(line))
+        print(f"  | {line}{pad} |", file=out)
     tail = "... more" if truncated else "(whole caption fits)"
     print("  +" + "-" * (width + 2 - len(tail) - 2) + f" {tail} " + "+", file=out)
 
