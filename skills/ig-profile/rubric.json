@@ -7,73 +7,98 @@
       "id": "name_field",
       "points": 12,
       "full_marks": "The name field (30 characters, the bold line, not the handle) carries the name plus what they do in words people search: 'Dana Ruiz | Proposal templates'. This field is indexed by Instagram search and most accounts waste it on a name alone.",
-      "common_fail": "Just a name, or a name with an emoji."
+      "common_fail": "Just a name, or a name with an emoji.",
+      "full_marks_zh": "名字欄（30 個字元，大頭照下方那行粗體，不是帳號）要有名字，加上別人會搜尋的詞，例如「Raven｜用 AI 做影片」。IG 搜尋會對這一行，多數帳號只放名字，等於浪費。",
+      "common_fail_zh": "只有名字，或名字加一個表情符號。"
     },
     {
       "id": "bio_first_line",
       "points": 12,
       "full_marks": "Line one names who this is for and what changes for them, in their words. Not a job title, not a list of adjectives, not three emoji separated by bars.",
-      "common_fail": "'Entrepreneur | Coffee lover | Dog dad'."
+      "common_fail": "'Entrepreneur | Coffee lover | Dog dad'.",
+      "full_marks_zh": "第一行寫清楚這是給誰、對他會有什麼改變，用對方的話。不要只放職稱，不要一串形容詞，也不要用直線隔開的身份清單。",
+      "common_fail_zh": "「創業者｜咖啡愛好者｜貓奴」，或只寫職稱。"
     },
     {
       "id": "bio_body",
       "points": 8,
       "full_marks": "The rest of the 150 characters carries one piece of proof or one specific offer, and reads as sentences rather than a pipe-separated list.",
-      "common_fail": "Keyword soup, or blank space."
+      "common_fail": "Keyword soup, or blank space.",
+      "full_marks_zh": "剩下的 150 個字元裡，放一個具體證據或一個明確的提供，用完整句子，不要再用直線分隔的關鍵字堆。",
+      "common_fail_zh": "關鍵字堆在一起，或後面全是空白。"
     },
     {
       "id": "pinned_three",
       "points": 10,
       "full_marks": "Three posts pinned to the top of the grid, doing three different jobs: the best proof, the clearest explanation of the offer, and the best introduction to the person. Not the three highest-view posts by accident.",
-      "common_fail": "Nothing pinned, so the top of the grid is whatever was posted last."
+      "common_fail": "Nothing pinned, so the top of the grid is whatever was posted last.",
+      "full_marks_zh": "九宮格最上面釘三則，各做一件不同的事：最好的成果證明、最清楚說明你在做什麼、最好的自我介紹。不要只是把觀看最高的三則隨便釘上。",
+      "common_fail_zh": "沒有置頂，所以最上面永遠是最新發的那則，碰運氣。"
     },
     {
       "id": "link",
       "points": 8,
       "full_marks": "One destination that matches what the bio just promised. Up to five links are allowed; more than two is a menu, and a menu converts worse than a door.",
-      "common_fail": "A link tree with eleven options, or no link at all."
+      "common_fail": "A link tree with eleven options, or no link at all.",
+      "full_marks_zh": "一個目的地，而且跟簡介剛答應的事對得上。平台最多可放五個連結；超過兩個就像菜單，轉換通常不如只開一扇門。",
+      "common_fail_zh": "連結樹裡有十幾個選項，或完全沒有連結。"
     },
     {
       "id": "highlights",
       "points": 8,
       "full_marks": "Four to six highlights named for the questions a buyer actually asks: Pricing, Results, How it works, About. Covers consistent. Nothing older than a year sitting at the front.",
-      "common_fail": "'Random', 'Life', 'Faves', or 14 highlights in no order."
+      "common_fail": "'Random', 'Life', 'Faves', or 14 highlights in no order.",
+      "full_marks_zh": "四到六個精選限動，名稱用買家會問的問題，例如「作品」「怎麼開始」「關於我」「價格」。封面風格一致。不要把一年前的東西放在最前面。",
+      "common_fail_zh": "「隨機」「生活」「最愛」，或十幾個精選、沒有順序。"
     },
     {
       "id": "grid_legibility",
       "points": 8,
       "full_marks": "The first nine covers are legible at thumbnail size and say what the account is about without a single tap. Reel covers are chosen deliberately, not left as frame one.",
-      "common_fail": "Nine covers of a face mid-word with no text."
+      "common_fail": "Nine covers of a face mid-word with no text.",
+      "full_marks_zh": "最前面九張封面，縮圖大小就看得懂這個帳號在做什麼，不必點進去。Reels 封面是故意挑的，不是影片第一格隨便留下。",
+      "common_fail_zh": "九張都是說話到一半的臉，上面沒有字。"
     },
     {
       "id": "photo",
       "points": 6,
       "full_marks": "Face fills roughly 60% of a circle that renders at about 40 pixels. Eyes visible, shot in the last two years, background not competing.",
-      "common_fail": "A full-body shot, a logo for a personal brand, or a photo taken at arm's length in a dark room."
+      "common_fail": "A full-body shot, a logo for a personal brand, or a photo taken at arm's length in a dark room.",
+      "full_marks_zh": "臉大約佔圓形的六成，在約 40 像素的小圓裡還看得到眼睛。兩年內拍的，背景不要搶戲。",
+      "common_fail_zh": "全身照、個人品牌卻用 logo 當大頭照，或在暗處伸手自拍。"
     },
     {
       "id": "handle",
       "points": 6,
       "full_marks": "Readable, sayable out loud, and the same handle as the other platforms. No stacked underscores or numbers standing in for letters.",
-      "common_fail": "A handle nobody can spell after hearing it once."
+      "common_fail": "A handle nobody can spell after hearing it once.",
+      "full_marks_zh": "唸得出來、聽得懂、跟其他平台同一個帳號。不要堆底線，也不要用數字取代字母。",
+      "common_fail_zh": "聽一次就拼不出來的帳號。"
     },
     {
       "id": "category_contact",
       "points": 6,
       "full_marks": "Professional account with a category that matches the offer, and contact buttons that work. Email that is checked, not the one from 2019.",
-      "common_fail": "Personal account, so there are no insights and no contact button."
+      "common_fail": "Personal account, so there are no insights and no contact button.",
+      "full_marks_zh": "專業帳號，類別符合你實際在做的事（台灣介面是中文，例如「教育」「創作者」，不要用對內容不符的「個人部落格」），聯絡按鈕有效，信箱是現在還在看的那一個。",
+      "common_fail_zh": "個人帳號，所以沒有洞察報告，也沒有聯絡按鈕；或類別選成「個人部落格」，跟實際內容不符。"
     },
     {
       "id": "recent_activity",
       "points": 10,
       "full_marks": "Posted in the last seven days and replied to comments on the most recent post. An account that last posted in March reads as closed.",
-      "common_fail": "A five-week gap, or a wall of unanswered comments."
+      "common_fail": "A five-week gap, or a wall of unanswered comments.",
+      "full_marks_zh": "最近七天內有發文，而且最新一則的留言有回。一個帳號如果上次發文是幾個月前，看起來就像停了。",
+      "common_fail_zh": "停了五週，或留言牆都沒有回。"
     },
     {
       "id": "story_presence",
       "points": 6,
       "full_marks": "A story up right now, or at least most days. It is the difference between a profile and a person.",
-      "common_fail": "No ring, ever."
+      "common_fail": "No ring, ever.",
+      "full_marks_zh": "現在有限動，或至少多數日子有。這是「檔案頁」和「這是一個人」的差別。",
+      "common_fail_zh": "頭像外圈從來沒有限動。"
     }
-  ]
+  ],
+  "note_zh": "十二項、一百分。每一項都要誠實打分，打太鬆對誰都沒幫助。多數帳號第一次會落在 30 到 40 分。權重是故意的：名字欄、簡介第一行和置頂三則，比大頭照更重要，因為從一支 Reel 點進來的陌生人，多半只看這幾項就決定要不要追蹤。"
 }
