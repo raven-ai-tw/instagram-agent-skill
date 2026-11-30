@@ -1,6 +1,10 @@
-# instagram-agent-skill：繁體中文支援改版（zh-tw-support）
+# instagram-agent-skill 台灣繁體中文修改版（zh-tw-support）
 
-這是 [Jakeschincariol/instagram-agent-skill](https://github.com/Jakeschincariol/instagram-agent-skill)（MIT）的改版，只修「中文內容」會出錯的地方，英文行為完全不變（同一份英文輸入，原版和改版的輸出逐字相同）。
+> 這是 Raven AI（raven-ai-tw）製作的**台灣繁體中文修改版**，不是官方版本。
+> 原專案：[Jakeschincariol/instagram-agent-skill](https://github.com/Jakeschincariol/instagram-agent-skill)，作者 Jake Schincariol，MIT 授權（見 [LICENSE](LICENSE)，原作者著作權聲明保留不變）。
+> 英文說明請看原作者的 [README.md](README.md)。
+
+這個改版只修「中文內容」會出錯的地方，英文行為完全不變（同一份英文輸入，原版和改版的輸出逐字相同）。
 
 ## 原版遇到中文的問題
 
