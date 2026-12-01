@@ -14,6 +14,7 @@ description: >-
 ```bash
 python3 caption.py caption.txt
 python3 caption.py caption.txt --keywords "Garmin 錶面,潛水錶"
+python3 caption.py caption.txt --lang zh-TW    # 繁中報告
 ```
 
 它會把文案畫成動態牆上的樣子：前約 125 個字元在框裡，其餘要點進去才看得到。先讀那個框，再讀你寫的其他句子。

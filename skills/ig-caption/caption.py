@@ -23,6 +23,7 @@ Usage
 
 import argparse
 import json
+import os
 import re
 import sys
 import textwrap
@@ -252,6 +253,8 @@ def main():
                     help=f"characters shown before '... more' (default {TRUNCATE})")
     ap.add_argument("--keywords", default="", help="comma-separated terms you want to be found for")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--lang", default=None,
+                    help="report language: en (default) or zh-TW; or set IG_SKILL_LANG")
     args = ap.parse_args()
 
     raw = sys.stdin.read() if args.input == "-" else open(args.input, encoding="utf-8").read()
@@ -264,4 +267,14 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    # zh-tw fork: --lang zh-TW (or IG_SKILL_LANG=zh-TW) prints the report in
+    # Traditional Chinese. Without it, main() runs exactly as upstream.
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    try:
+        import zh_tw_out
+    except ImportError:
+        zh_tw_out = None
+    if zh_tw_out is not None and zh_tw_out.requested():
+        zh_tw_out.run("caption", main)
+    else:
+        main()

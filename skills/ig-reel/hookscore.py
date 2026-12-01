@@ -32,6 +32,7 @@ Usage
 
 import argparse
 import json
+import os
 import re
 import statistics
 import sys
@@ -402,6 +403,8 @@ def main():
     ap.add_argument("input", nargs="?", default="-", help="file with one hook per line, or -")
     ap.add_argument("--hook", help="score a single hook given on the command line")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--lang", default=None,
+                    help="report language: en (default) or zh-TW; or set IG_SKILL_LANG")
     args = ap.parse_args()
 
     if args.hook:
@@ -439,4 +442,14 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    # zh-tw fork: --lang zh-TW (or IG_SKILL_LANG=zh-TW) prints the report in
+    # Traditional Chinese. Without it, main() runs exactly as upstream.
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    try:
+        import zh_tw_out
+    except ImportError:
+        zh_tw_out = None
+    if zh_tw_out is not None and zh_tw_out.requested():
+        zh_tw_out.run("hookscore", main)
+    else:
+        main()

@@ -243,6 +243,8 @@ def main():
     ap.add_argument("input", nargs="?", default="-", help="file, or - for stdin")
     ap.add_argument("compare", nargs="?", help="second file, to show before/after")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--lang", default=None,
+                    help="report language: en (default) or zh-TW; or set IG_SKILL_LANG")
     ap.add_argument("--lexicon", default=LEX)
     args = ap.parse_args()
 
@@ -280,4 +282,14 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    # zh-tw fork: --lang zh-TW (or IG_SKILL_LANG=zh-TW) prints the report in
+    # Traditional Chinese. Without it, main() runs exactly as upstream.
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    try:
+        import zh_tw_out
+    except ImportError:
+        zh_tw_out = None
+    if zh_tw_out is not None and zh_tw_out.requested():
+        zh_tw_out.run("detect", main)
+    else:
+        main()

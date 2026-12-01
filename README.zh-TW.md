@@ -52,7 +52,7 @@ cp -r instagram-agent-skill/skills/ig-* ~/.claude/skills/
 
 ## 六支會真正跑的工具
 
-沒有外部套件、不連網、不上傳任何東西，都在你自己的電腦上處理你的文字。工具的報告預設仍是英文，但對中文內容的計算已修正。
+沒有外部套件、不連網、不上傳任何東西，都在你自己的電腦上處理你的文字。工具的報告預設是英文（和原作者版本逐字相同）；加 `--lang zh-TW`，或先設定環境變數 `IG_SKILL_LANG=zh-TW`，報告就會用繁體中文印出。
 
 ```bash
 python3 skills/ig-reel/hookscore.py --hook "你不用會寫程式，也能做出自己的 Garmin 錶面。"
@@ -61,7 +61,13 @@ python3 skills/ig-caption/caption.py caption.txt --keywords "Garmin 錶面,潛�
 python3 skills/ig-human/humanize.py draft.txt --report
 python3 skills/ig-human/detect.py draft.txt
 python3 skills/ig-viral/swipe.py captured.tsv --out ~/.claude/instagram/swipe.md
+
+# 繁中報告：每支都可加 --lang zh-TW，或一次設定環境變數
+python3 skills/ig-human/detect.py draft.txt --lang zh-TW
+export IG_SKILL_LANG=zh-TW
 ```
+
+繁中報告只翻譯說明文字；你自己的文案、開頭句和清理後的稿子一字不動。`--json` 模式下，欄位名稱和判定代碼（`PASS`、`WARN`、`STRONG` 等）保持英文，方便程式讀取，只有 `detail`、`fix`、`notes`、`flags` 這些說明文字改成中文。測試：`python3 -m unittest discover -s tests/zh-tw -v`。
 
 開頭評分不是觀看預測。它能抓問候語、空話、沒有具體事物和太長的開頭，但無法告訴你兩個不錯的開頭哪一個會紅。請以洞察報告和留存圖為準。
 
@@ -99,7 +105,6 @@ python3 -m yt_dlp --skip-download --write-auto-subs --sub-langs "zh-TW,zh-Hant,z
 
 - **文案 125 個字元的截斷點：未在手機實測。** 這是原作者對英文的近似值，中文在手機上可能更早出現「更多」。在實測之前，繁中說明建議第一行寫約 40 到 60 個中文字，程式預設仍是 125。
 - `detect.py` 的分數門檻主要依英文稿校準，中文分數可參考，但臨界分數不要下太滿的結論。
-- 工具的終端報告仍是英文。
 - 台灣 IG 介面用字（洞察報告欄位、貼紙、帳號類別）可能隨 App 改版變動，以實際畫面為準。
 
 ## 自己調整詞表

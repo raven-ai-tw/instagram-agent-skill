@@ -1,0 +1,9 @@
+想要我的 Garmin 錶面做法，留言「錶面」，我把完整步驟傳給你。
+
+這是我用 Grok Bot 做的廢土風潛水錶面，致敬《異塵餘生》的 Pip-Boy。綠色單色、掃描線，旁邊站著像素風的 Raven。
+
+我一行程式都沒寫，只負責提需求。Grok Bot 照 Garmin 官方 Connect IQ 文件寫 Monkey C，在模擬器截圖給我確認，再用傳輸線裝進 Descent G2。
+
+血量其實是 Garmin 的 Body Battery，76 分以上角色會比讚，25 分以下就沒精神。下水到 1.2 公尺，手錶會自動切回原廠潛水畫面，不怕改壞。
+
+#潛水 #Garmin #AIAgent #自製錶面

@@ -15,6 +15,7 @@ description: >-
 
 ```bash
 python3 swipe.py captured.tsv --out ~/.claude/instagram/swipe.md
+python3 swipe.py captured.tsv --out ~/.claude/instagram/swipe.md --lang zh-TW   # 繁中報告與清單
 ```
 
 ## 核心觀念

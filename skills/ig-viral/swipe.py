@@ -214,6 +214,8 @@ def main():
     ap.add_argument("--hooks", default=HOOKS, help="path to ig-reel/hooks.json")
     ap.add_argument("--out", help="also write the swipe file as markdown here")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--lang", default=None,
+                    help="report language: en (default) or zh-TW; or set IG_SKILL_LANG")
     args = ap.parse_args()
 
     rows = read_rows(args.input)
@@ -240,4 +242,14 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    # zh-tw fork: --lang zh-TW (or IG_SKILL_LANG=zh-TW) prints the report in
+    # Traditional Chinese. Without it, main() runs exactly as upstream.
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    try:
+        import zh_tw_out
+    except ImportError:
+        zh_tw_out = None
+    if zh_tw_out is not None and zh_tw_out.requested():
+        zh_tw_out.run("swipe", main)
+    else:
+        main()

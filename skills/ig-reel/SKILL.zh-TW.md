@@ -21,7 +21,7 @@ python3 beats.py script.txt --target 30     # 開拍前的計時分鏡
 
 中文講稿計時請加 `--cpm`（預設每分鐘 270 個中文字）。口吻檔請先讀 `templates/voice.zh-TW.md`，再寫成 `~/.claude/instagram/voice.md`。
 
-做台灣繁中帳號時，讀這份說明，不要只讀英文 SKILL.md。工具預設仍出英文報告，但分數和秒數對中文是有效的。
+做台灣繁中帳號時，讀這份說明，不要只讀英文 SKILL.md。工具預設出英文報告，加 `--lang zh-TW`（或設定 `IG_SKILL_LANG=zh-TW`）就改印繁中報告；分數和秒數對中文是有效的。
 
 ## 動筆之前
 
