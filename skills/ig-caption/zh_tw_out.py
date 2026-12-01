@@ -98,8 +98,8 @@ DETECT_LABELS = {"BURSTINESS": "句長變化", "SPECIFICITY": "具體程度",
                  "VOICE": "口語感", "HUMAN SCORE": "人味總分"}
 DETECT_DETAIL = [
     _sub(r"too short to judge", "太短，無法判斷"),
-    _sub(r"variation (\S+) across (\d+) sentences \(want 0\.55\+\)",
-         r"句長變化係數 \1，共 \2 句（建議 0.55 以上）"),
+    _sub(r"variation (\S+) across (\d+) sentences \(want (\S+)\+\)",
+         r"句長變化係數 \1，共 \2 句（建議 \3 以上）"),
     _sub(r"(\d+) concrete markers, (\S+) per 100 words \(want 4\+\)",
          r"具體事物 \1 個，每百詞 \2 個（建議 4 個以上）"),
     _sub(r"(\d+) stock terms, (\S+) per 100 words \((.*)\)$",

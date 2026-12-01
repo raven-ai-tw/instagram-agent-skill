@@ -57,6 +57,16 @@ ZH_SENT_RE = re.compile(r"[^。！？!?\n]+[。！？!?]*")
 ZH_PARTICLES = re.compile(r"吧|啦|喔|哦|欸|嘛|啊|呢|耶|囉|齁|其實|超|蠻|真的|有夠")
 ZH_PRONOUNS = re.compile(r"我|你|妳|您|咱")
 ZH_WORD = 0.6
+# Chinese calibration (zh-tw fork, 2026-12-01). The English anchors were tuned
+# on English drafts. These were located on 51 caption-length passages from the
+# author's own newsletters (human) and checked against 20 published,
+# bot-written captions. See tests/zh-tw/CALIBRATION.md for the numbers.
+# Only text that is_cjk() uses these; English keeps the upstream values.
+ZH_CALIB = {
+    "burst_human": 0.50, "burst_machine": 0.22, "burst_want": 0.40,
+    "particles_human": 1.0, "pronouns_human": 5.0,
+    "pass_overall": 60.0, "pass_min": 25.0, "review_overall": 47.0,
+}
 
 
 def is_cjk(text):
@@ -100,6 +110,9 @@ def check_burstiness(text):
         return 50.0, "too short to judge"
     mean = statistics.mean(lens)
     cv = statistics.pstdev(lens) / mean if mean else 0
+    if is_cjk(text):
+        score = scale(cv, human=ZH_CALIB["burst_human"], machine=ZH_CALIB["burst_machine"])
+        return score, f"variation {cv:.2f} across {len(lens)} sentences (want {ZH_CALIB['burst_want']:.2f}+)"
     score = scale(cv, human=0.70, machine=0.22)
     return score, f"variation {cv:.2f} across {len(lens)} sentences (want 0.55+)"
 
@@ -185,9 +198,14 @@ def check_voice(text, lex):
             names.append(s["id"])
     bullets = [len(b.split()) for b in re.findall(r"(?m)^\s*[-*•]\s+(.+)$", text)]
     uniform = (len(bullets) >= 3 and statistics.pstdev(bullets) < 1.6)
-    score = (scale(contractions, human=3.0, machine=0.0) * 0.35
-             + scale(person, human=8.0, machine=1.0) * 0.35
-             + clamp(100 - tells * 22) * 0.30)
+    if zh:
+        score = (scale(contractions, human=ZH_CALIB["particles_human"], machine=0.0) * 0.35
+                 + scale(person, human=ZH_CALIB["pronouns_human"], machine=1.0) * 0.35
+                 + clamp(100 - tells * 22) * 0.30)
+    else:
+        score = (scale(contractions, human=3.0, machine=0.0) * 0.35
+                 + scale(person, human=8.0, machine=1.0) * 0.35
+                 + clamp(100 - tells * 22) * 0.30)
     if uniform:
         score -= 12
         names.append("uniform-bullets")
@@ -212,8 +230,12 @@ def run(text, lex):
     scores = [results[c][0] for c in CHECKS]
     # The weakest check drags the verdict: a detector only needs one signal.
     overall = statistics.mean(scores) * 0.6 + min(scores) * 0.4
-    verdict = "PASS" if overall >= 70 and min(scores) >= 55 else (
-        "REVIEW" if overall >= 50 else "FLAGGED")
+    if is_cjk(text):
+        verdict = "PASS" if overall >= ZH_CALIB["pass_overall"] and min(scores) >= ZH_CALIB["pass_min"] else (
+            "REVIEW" if overall >= ZH_CALIB["review_overall"] else "FLAGGED")
+    else:
+        verdict = "PASS" if overall >= 70 and min(scores) >= 55 else (
+            "REVIEW" if overall >= 50 else "FLAGGED")
     return results, overall, verdict
 
 

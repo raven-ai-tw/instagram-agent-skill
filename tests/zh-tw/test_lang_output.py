@@ -195,6 +195,35 @@ class JsonContract(unittest.TestCase):
         self.assertTrue(all(re.search(r"[\u4e00-\u9fff]", f) for f in hz["flags"]))
 
 
+class ChineseCalibration(unittest.TestCase):
+    def detect(self, name):
+        out, _, code = run("detect", [name, "--json"])
+        return json.loads(out), code
+
+    def test_raw_ai_draft_still_flagged(self):
+        d, code = self.detect("ai-draft-zh.txt")
+        self.assertEqual(d["verdict"], "FLAGGED")
+        self.assertEqual(run("detect", ["ai-draft-zh.txt"])[2], 1)   # text mode exits 1
+
+    def test_english_draft_unchanged(self):
+        d, _ = self.detect("ai-draft-en.txt")
+        self.assertIn("(want 0.55+)", d["checks"]["BURSTINESS"]["detail"])
+
+    def test_zh_uses_zh_calibration(self):
+        sys.path.insert(0, os.path.join(SK, "ig-human"))
+        import detect
+        self.assertEqual(detect.ZH_CALIB["pass_overall"], 60.0)
+        with open(os.path.join(SK, "ig-human", "slop.json"), encoding="utf-8") as f:
+            lex = json.load(f)
+        text = ("我上週把錶面檔案從 140 KiB 壓到 96 KiB，花了兩個晚上。"
+                "其實最麻煩的不是程式。是圖示，每一張都要重畫。"
+                "你如果也想做，先從一張圖開始就好，不要一次做完全部，真的會累死。"
+                "我後來發現模擬器跟實機差很多，最後還是要戴在手上看。")
+        _, overall, verdict = detect.run(text, lex)
+        self.assertGreaterEqual(overall, detect.ZH_CALIB["review_overall"])
+        self.assertNotEqual(verdict, "FLAGGED")
+
+
 class SharedModule(unittest.TestCase):
     def test_copies_identical(self):
         copies = [os.path.join(SK, d, "zh_tw_out.py")
