@@ -31,6 +31,10 @@ import unicodedata
 
 LIMIT = 2200             # Instagram's hard caption limit.
 TRUNCATE = 125           # Roughly where the feed cuts to "... more".
+# zh-tw fork: Chinese feed fold, checked on desktop web (2026-12-01) and
+# mobile web (Raven, 2026-12-02). The preview is the username plus two lines,
+# about 40 Chinese characters, and it ends at the first paragraph break.
+ZH_TRUNCATE = 40
 HASHTAG_LIMIT = 5        # Instagram's cap per post or reel since 18 Dec 2025,
                          # down from 30. Announced by the @Creators account:
                          # "using fewer (up to 5) more targeted hashtags,
@@ -85,9 +89,22 @@ FILLER_TAGS = {"#viral", "#fyp", "#explore", "#explorepage", "#foryou", "#foryou
                "#爆款", "#追蹤我"}
 
 
-def visible_window(text, cut):
-    """What the feed shows. Instagram cuts mid-word, so this does too."""
+def is_cjk(text):
+    """True when the opening is Chinese, so a few tags at the end of an
+    English caption do not switch the fold rule."""
+    head = text.strip().split("\n", 1)[0][:TRUNCATE]
+    return len(CJK_RE.findall(head)) >= 4
+
+
+def visible_window(text, cut, stop_at_break=False):
+    """What the feed shows. Instagram cuts mid-word, so this does too.
+
+    zh-tw fork: a Chinese caption also stops at the first line break, which
+    is how the feed actually folds. English still uses a plain character cut.
+    """
     flat = text.strip()
+    if stop_at_break and "\n" in flat:
+        flat = flat.split("\n", 1)[0].rstrip()
     return flat if len(flat) <= cut else flat[:cut]
 
 
@@ -129,9 +146,12 @@ def render_box(window, truncated, out=sys.stdout, width=52):
     print("  +" + "-" * (width + 2 - len(tail) - 2) + f" {tail} " + "+", file=out)
 
 
-def analyse(text, cut=TRUNCATE, keywords=None):
+def analyse(text, cut=None, keywords=None):
     text = text.rstrip()
     stripped = text.strip()
+    zh = is_cjk(stripped)
+    if cut is None:
+        cut = ZH_TRUNCATE if zh else TRUNCATE
     chars = len(stripped)
     lines = [l for l in stripped.split("\n")]
     first_line = lines[0].strip() if lines else ""
@@ -139,8 +159,8 @@ def analyse(text, cut=TRUNCATE, keywords=None):
     mentions = MENTION_RE.findall(stripped)
     links = LINK_RE.findall(stripped)
     emoji = EMOJI_RE.findall(stripped)
-    window = visible_window(stripped, cut)
-    truncated = chars > cut
+    window = visible_window(stripped, cut, stop_at_break=zh)
+    truncated = window != stripped
     asks = [name for pattern, name in ASKS if pattern.search(stripped)]
     filler = [t for t in tags if t.lower() in FILLER_TAGS]
     keywords = [k.strip() for k in (keywords or []) if k.strip()]
@@ -249,8 +269,9 @@ def render(a, out=sys.stdout):
 def main():
     ap = argparse.ArgumentParser(description="Lint an Instagram caption.")
     ap.add_argument("input", nargs="?", default="-", help="caption file, or - for stdin")
-    ap.add_argument("--truncate", type=int, default=TRUNCATE,
-                    help=f"characters shown before '... more' (default {TRUNCATE})")
+    ap.add_argument("--truncate", type=int, default=None,
+                    help="characters shown before '... more' "
+                         f"(default {TRUNCATE}, or {ZH_TRUNCATE} for Chinese)")
     ap.add_argument("--keywords", default="", help="comma-separated terms you want to be found for")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--lang", default=None,
