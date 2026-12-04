@@ -43,7 +43,7 @@ cp -r instagram-agent-skill/skills/ig-* ~/.claude/skills/
 | `/ig-story` | 當天的限動順序、每種貼紙的用途，以及讓對方先開口的私訊流程。 |
 | `/ig-profile` | 帳號健檢：12 項、一百分，依失分由大到小改寫。 |
 | `/ig-plan` | 一週計畫：發什麼、用什麼形式、什麼時候發，以及每日互動名單。 |
-| `/ig-human` | 去 AI 味：清掉套話、機器標點和看不見的字元，再用五項檢查打分數。 |
+| `/ig-human` | 去 AI 味：清掉套話、機器標點和看不見的字元，再用五項檢查打分數；另附一份台灣口語寫作規則，所有會寫字的技能寫完都照它逐句檢查。 |
 | `/ig-comment` | 在別人的貼文下留言：九種類型，依貼文內容選。 |
 | `/ig-reply` | 回覆自己貼文下的留言：先分類，再依序寫。 |
 | `/ig-dm` | 私訊：關鍵字交付、第一則訊息、合作提案，以及最多兩次跟進。 |
@@ -111,5 +111,6 @@ python3 -m yt_dlp --skip-download --write-auto-subs --sub-langs "zh-TW,zh-Hant,z
 中文詞庫可以自行增刪：
 
 - `skills/ig-human/slop.json` 的 `zh_phrases`、`zh_structures`
+- `skills/ig-human/writing-rules.zh-TW.md`：台灣口語寫作規則（像跟朋友說話、直接進重點、具體情境、短而完整、AI 味清單、逐句檢查八題）
 - `skills/ig-reel/hooks.json` 的 `match_zh` 和繁中模板欄位
 - 口吻範本 `templates/voice.zh-TW.md`
